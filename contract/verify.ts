@@ -17,6 +17,7 @@ export interface SkinAdapter<Snapshot> {
   readInChat(user: TestUser): Promise<readonly string[]>;
   readOnWeb(user: TestUser): Promise<Snapshot>;
   recordTexts(snapshot: Snapshot): readonly string[];
+  /** Save the first record in an empty snapshot or correct the existing test record. */
   editOnWeb(user: TestUser, snapshot: Snapshot, text: string): Promise<Response>;
 }
 
@@ -37,12 +38,21 @@ export async function verifySkin<Snapshot>(app: SkinAdapter<Snapshot>): Promise<
   const first = "First journal entry";
   const corrected = "Corrected entry A-173";
   const other = "Separate entry B-824";
+  const emptyAlice = await app.readOnWeb("alice");
+  const emptyBob = await app.readOnWeb("bob");
+  assert.deepEqual(app.recordTexts(emptyAlice), []);
+  assert.deepEqual(app.recordTexts(emptyBob), []);
+  const switchedFirst = await app.editOnWeb("alice", emptyBob, other);
+  assert.equal(switchedFirst.status, 409, "Switching accounts invalidates a pending first edit");
   assert.deepEqual(app.recordTexts(await app.readOnWeb("alice")), []);
+  assert.deepEqual(app.recordTexts(await app.readOnWeb("bob")), []);
+  const firstWebSave = await app.editOnWeb("bob", emptyBob, other);
+  assert.ok(firstWebSave.ok, `First edit in the original account failed with HTTP ${firstWebSave.status}`);
+  assert.deepEqual(await app.readInChat("bob"), [other]);
+
   await app.createInChat("alice", first);
   const initial = await app.readOnWeb("alice");
   assert.deepEqual(app.recordTexts(initial), [first], "A chat write appears on the web");
-  assert.deepEqual(app.recordTexts(await app.readOnWeb("bob")), []);
-  await app.createInChat("bob", other);
 
   // Both accounts have made one edit. A pending form still belongs to its original account.
   const switched = await app.editOnWeb("bob", initial, "Wrong account");
