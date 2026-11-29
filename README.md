@@ -7,8 +7,8 @@ A *skin* augments the chat app you already use. The conversation, the assistant,
 ## Two conversations, two views
 
 <p>
-  <a href="https://github.com/idan-rubin/hayiti"><img src="https://raw.githubusercontent.com/idan-rubin/hayiti/647da72205cff5351880902281887219cacc7738/docs/screenshots/sample-stops.png" width="215" alt="Hayiti sample itinerary. Seven numbered stops on a Tel Aviv map, with an editable list below."></a>
-  <a href="https://github.com/idan-rubin/weightomo"><img src="https://raw.githubusercontent.com/idan-rubin/weightomo/ef47fa3472f5d638783f5883579904842ba15e76/docs/screenshots/journal-populated-fixture.webp" width="215" alt="weightomo fictional journal. A day of meals, activity and a saved coaching note from ChatGPT."></a>
+  <a href="https://github.com/idan-rubin/hayiti/blob/647da72205cff5351880902281887219cacc7738/docs/screenshots/sample-stops.png"><img src="https://raw.githubusercontent.com/idan-rubin/hayiti/647da72205cff5351880902281887219cacc7738/docs/screenshots/sample-stops.png" width="215" align="top" alt="Hayiti sample itinerary. Seven numbered stops on a Tel Aviv map, with an editable list below."></a>
+  <a href="https://github.com/idan-rubin/weightomo/blob/ef47fa3472f5d638783f5883579904842ba15e76/docs/screenshots/journal-populated-fixture.webp"><img src="https://raw.githubusercontent.com/idan-rubin/weightomo/ef47fa3472f5d638783f5883579904842ba15e76/docs/screenshots/journal-populated-fixture.webp" width="215" align="top" alt="weightomo fictional journal. A day of meals, activity and a saved coaching note from ChatGPT."></a>
 </p>
 
 - [Hayiti](https://github.com/idan-rubin/hayiti) turns a trip conversation into a daily map. In the sample itinerary above, the numbers on the map match the stops in the list. Reorder the list to correct the route.
@@ -19,18 +19,13 @@ A *skin* augments the chat app you already use. The conversation, the assistant,
 Say you remember that the museum came **before** the café. You can fix the order on the map and carry on with the conversation.
 
 ```mermaid
-sequenceDiagram
+flowchart TD
     accTitle: Correcting a trip on the map
-    accDescr: Chat saves two stops, the map changes their order, and the next chat read returns the corrected route.
-    participant C as Chat app
-    participant T as Saved trip
-    participant M as Trip map
-    C->>T: Save café, then museum
-    M->>T: Open the day
-    T-->>M: 1. Café, 2. Museum
-    M->>T: Move museum to first stop
-    C->>T: Read the day again
-    T-->>C: 1. Museum, 2. Café
+    accDescr: Chat saves the café first. You move the museum ahead of it on the map. The next chat read returns the museum first.
+    C["Chat app"] -->|Save café first| T["Saved trip"]
+    T -->|Open route| M["Trip map"]
+    M -->|Move museum first| T
+    T -->|Read new order| C
 ```
 
 The map and the assistant use the same saved trip. The host signs you in. A thin backend reads and writes records for that account, through a web API for the site and Model Context Protocol (MCP) tools for the assistant. The journal contains the records you choose to save or import. Your chat history stays in the chat app.
