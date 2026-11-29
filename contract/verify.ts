@@ -49,6 +49,7 @@ export async function verifySkin<Snapshot>(app: SkinAdapter<Snapshot>): Promise<
   const firstWebSave = await app.editOnWeb("bob", emptyBob, other);
   assert.ok(firstWebSave.ok, `First edit in the original account failed with HTTP ${firstWebSave.status}`);
   assert.deepEqual(await app.readInChat("bob"), [other]);
+  assert.deepEqual(app.recordTexts(await app.readOnWeb("alice")), [], "Alice’s journal stays empty after Bob saves");
 
   await app.createInChat("alice", first);
   const initial = await app.readOnWeb("alice");
