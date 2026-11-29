@@ -11,7 +11,7 @@
 <body>
   <header class="masthead"><div class="frame header-row">
     <span class="brand">__SKIN_NAME__</span>
-    <a class="plain" id="sign-out" href="/signout-with-chatgpt?return_to=%2F" target="_top" hidden>Sign out</a>
+    <a class="plain" id="sign-out" href="/signout?return_to=%2F" target="_top" hidden>Sign out</a>
   </div></header>
   <main class="frame journal">
     <h1>My journal</h1>
@@ -25,8 +25,8 @@
     </div>
     <p class="status" id="status" role="status">Loading journal…</p>
     <button type="button" id="retry" hidden>Try again</button>
-    <a class="button primary" id="sign-in" href="/signin-with-chatgpt?return_to=%2Fjournal" target="_top" hidden>Sign in with ChatGPT</a>
-    <section id="empty" class="empty" hidden><h2>No entries this month</h2><p>Add a book here or ask ChatGPT to save a reading note.</p></section>
+    <a class="button primary" id="sign-in" href="/signin?return_to=%2Fjournal" target="_top" hidden>__SIGN_IN_LABEL__</a>
+    <section id="empty" class="empty" hidden><h2>No entries this month</h2><p>Add a book here or ask __PROVIDER_NAME__ to save a reading note.</p></section>
     <ul id="entries" class="entries" aria-label="Reading entries"></ul>
   </main>
   <dialog id="editor" aria-labelledby="editor-title">
