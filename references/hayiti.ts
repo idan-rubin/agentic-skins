@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { handleRequest } from "./.upstream/hayiti/src/server/app.ts";
-import type { Trip } from "./.upstream/hayiti/src/domain/core.ts";
+import { cleanTrip, type Trip } from "./.upstream/hayiti/src/domain/core.ts";
 import { MemoryBucket } from "./.upstream/hayiti/test/memory-bucket.ts";
 import type { SkinAdapter } from "../contract/verify.ts";
 import { chatTools, request, type Dispatch } from "./http.ts";
@@ -25,6 +25,8 @@ export function hayiti(): SkinAdapter<Snapshot> {
   const tripId = "test-trip";
   const stopId = "test-stop";
   const date = "2024-04-18";
+  const tripDetails = { title: "Synthetic trip", start: date, end: date };
+  const stop = (name: string) => ({ id: stopId, name, date, sources: ["manual"], refs: ["test-ref"] });
   const readTool = "get_day";
   const writeTool = "add_trip_stops";
 
@@ -43,8 +45,7 @@ export function hayiti(): SkinAdapter<Snapshot> {
     writeTool,
     async createInChat(user, text) {
       await chat.result(await chat.call(user, writeTool, {
-        tripId, title: "Synthetic trip", start: date, end: date,
-        stops: [{ id: stopId, name: text, date, sources: ["manual"], refs: ["test-ref"] }],
+        tripId, ...tripDetails, stops: [stop(text)],
       }));
     },
     async readInChat(user) {
@@ -60,9 +61,13 @@ export function hayiti(): SkinAdapter<Snapshot> {
     recordTexts: snapshot => snapshot.trips.flatMap(trip => trip.stops.map(stop => stop.name)),
     editOnWeb(user, snapshot, text) {
       const trips = structuredClone(snapshot.trips);
-      const stop = trips.find(trip => trip.id === tripId)?.stops.find(stop => stop.id === stopId);
-      assert.ok(stop, "The chat-created stop must be editable on the web");
-      stop.name = text;
+      if (trips.length === 0) {
+        trips.push(cleanTrip({ id: tripId, ...tripDetails, stops: [stop(text)] }));
+      } else {
+        const savedStop = trips.find(trip => trip.id === tripId)?.stops.find(item => item.id === stopId);
+        assert.ok(savedStop, "The chat-created stop must be editable on the web");
+        savedStop.name = text;
+      }
       return dispatch(user, "/api/journal", "POST", { ...snapshot, trips });
     },
   };
