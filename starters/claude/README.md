@@ -15,11 +15,11 @@ npm ci
 npm run check
 ```
 
-The check type-checks the code, runs the tests and builds `dist/__SKIN_SLUG__/`. That folder is the whole skin. `journal.html` is the page. `SKILL.md` tells Claude how to publish the page and how to read, save and correct entries.
+The check type-checks the code, runs the tests and builds the uploadable skill at `dist/__SKIN_SLUG__.zip`. An unpacked copy is in `dist/__SKIN_SLUG__/`. `journal.html` is the page. `SKILL.md` tells Claude how to publish the page and how to read, save and correct entries.
 
 ## Use it in Claude
 
-Add `dist/__SKIN_SLUG__/` to Claude as a skill, then ask Claude to open your reading journal. Claude publishes the page the first time and gives you its link. For example, ask Claude to save a note about a book, change the note on the page, and ask Claude to read it back. Entries come from explicit saves. Bringing an older conversation into the journal takes a separate import from that conversation.
+In Claude, open Customize → Skills, choose “Upload a skill”, and select `dist/__SKIN_SLUG__.zip`. Enable the skill and ask Claude to open your reading journal. Claude publishes the page the first time and gives you its link. For example, ask Claude to save a note about a book, change the note on the page, and ask Claude to read it back. Entries come from explicit saves. Bringing an older conversation into the journal takes a separate import from that conversation.
 
 The page is private to you until you share it. Each person keeps their own journal under their own account. Inside a Team or Enterprise organization, people you share the page with as contributors each get a private journal on it. People outside your organization can read a page you share but cannot save to it, so they publish their own copy.
 
@@ -29,7 +29,7 @@ Start with one example of a record and a correction your users will make in chat
 
 | Change | Files |
 | --- | --- |
-| Record fields and validation | [Domain](src/domain/entry.ts) |
+| Record fields and validation | [Record](src/domain/entry.ts), [page corrections](src/domain/corrections.ts) |
 | What Claude reads and writes | [Operator skill](skills/__SKIN_SLUG__/SKILL.md) |
 | Page, copy and editor | [Page and styles](public/journal.html), [browser app](src/web/journal.ts) |
 | Checks | [Tests](test/journal.test.ts) |
@@ -38,9 +38,9 @@ Keep the record’s shape the same in the domain file and in the operator skill.
 
 ## What the tests cover
 
-The tests check the record rules, the month view, the rule that holds back an edit when the saved entry changed underneath it, and the built page. They cannot run the round trip through Claude. Check that by hand: save an entry in chat, see it on the page, correct it on the page, and have Claude read it back.
+The tests check the record rules, the month view, concurrent corrections, the unavailable state and the packaged skill. They cannot run the round trip through Claude. Check that by hand: save an entry in chat, see it on the page, correct it on the page, and have Claude read it back.
 
-Claude’s writes are pinned to the version it read, so a stale write from chat is refused. The page’s own writes are not pinned. It compares the entry with the one the editor opened and asks before saving over a change.
+Claude pins its writes to the document version it read. The page records each field correction under a fresh key. Edits to different fields combine. If two writers change the same field to different values, the journal keeps both and offers “Review conflicting edits”. Choose a value and save to resolve the conflict.
 
 ## GitHub dependency checks
 

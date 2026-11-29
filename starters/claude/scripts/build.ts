@@ -1,6 +1,7 @@
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { zipSync } from 'fflate';
 
 export async function buildPage(): Promise<string> {
   const [page, script] = await Promise.all([
@@ -13,10 +14,15 @@ export async function buildPage(): Promise<string> {
   return page.replace('<script></script>', () => '<script>\n' + script.outputFiles[0]!.text + '</script>');
 }
 
-if (import.meta.main) {
-  // The built folder is the skill Claude installs: its instructions and the page it publishes.
-  const skill = new URL('../dist/__SKIN_SLUG__/', import.meta.url);
-  await mkdir(skill, { recursive: true });
-  await writeFile(new URL('journal.html', skill), await buildPage());
-  await copyFile(new URL('../skills/__SKIN_SLUG__/SKILL.md', import.meta.url), new URL('SKILL.md', skill));
+export async function buildSkill(dist: URL): Promise<void> {
+  const folder = new URL('__SKIN_SLUG__/', dist);
+  const page = Buffer.from(await buildPage());
+  const instructions = await readFile(new URL('../skills/__SKIN_SLUG__/SKILL.md', import.meta.url));
+  await mkdir(folder, { recursive: true });
+  await writeFile(new URL('journal.html', folder), page);
+  await writeFile(new URL('SKILL.md', folder), instructions);
+  const archive = zipSync({ '__SKIN_SLUG__': { 'journal.html': page, 'SKILL.md': instructions } });
+  await writeFile(new URL('__SKIN_SLUG__.zip', dist), archive);
 }
+
+if (import.meta.main) await buildSkill(new URL('../dist/', import.meta.url));

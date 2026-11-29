@@ -73,7 +73,7 @@ The tool and route names are the starter’s. Your skin names its own.
 
 ## Thin on both sides
 
-A skin is a thin front end. It gets a thin back end for one reason: so the conversation and the website can share records. The [ChatGPT starter](starters/chatgpt/) runs on about 800 lines of TypeScript, HTML and CSS, and the [Claude starter](starters/claude/) on about 350. Neither has runtime dependencies.
+A skin is a thin front end. It gets a thin back end for one reason: so the conversation and the website can share records. The [ChatGPT starter](starters/chatgpt/) runs on about 800 lines of TypeScript, HTML and CSS, and the [Claude starter](starters/claude/) bundles its page and operator skill into one uploadable ZIP. Neither has runtime dependencies.
 
 | Part | What it does | ChatGPT starter | Claude starter |
 | --- | --- | --- | --- |

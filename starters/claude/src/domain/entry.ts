@@ -5,8 +5,6 @@ export interface ReadingEntry {
   note: string;
 }
 
-export type Entries = ReadonlyMap<string, ReadingEntry>;
-
 export function isObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
@@ -37,27 +35,16 @@ export function isEntry(value: unknown): value is ReadingEntry {
   );
 }
 
-export function entriesIn(
-  entries: Entries,
+export function entriesIn<T extends ReadingEntry>(
+  entries: ReadonlyMap<string, T>,
   month: string,
-): [id: string, entry: ReadingEntry][] {
+  dates: (entry: T) => readonly string[] = entry => [entry.date],
+): [id: string, entry: T][] {
   return [...entries]
-    .filter(([, entry]) => entry.date.startsWith(month + "-"))
+    .filter(([, entry]) => dates(entry).some(date => date.startsWith(month + "-")))
     .sort(
       ([firstId, first], [secondId, second]) =>
         second.date.localeCompare(first.date) ||
         firstId.localeCompare(secondId),
     );
-}
-
-export function changedSince(
-  opened: ReadingEntry | undefined,
-  saved: ReadingEntry | undefined,
-): boolean {
-  if (!opened || !saved) return opened !== saved;
-  return (
-    opened.date !== saved.date ||
-    opened.title !== saved.title ||
-    opened.note !== saved.note
-  );
 }
