@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { handleRequest } from "./.upstream/hayiti/src/server/app.ts";
+import type { Trip } from "./.upstream/hayiti/src/domain/core.ts";
+import { MemoryBucket } from "./.upstream/hayiti/test/memory-bucket.ts";
+import type { SkinAdapter } from "../contract/verify.ts";
+import { chatTools, request, type Dispatch } from "./http.ts";
+
+interface Snapshot {
+  trips: Trip[];
+  rev: string;
+  schemaVersion: number;
+}
+
+export function hayiti(): SkinAdapter<Snapshot> {
+  const origin = "https://reference.example";
+  const env = { BUCKET: new MemoryBucket(), PUBLISHER_ORIGIN: origin };
+  const html = readFileSync(new URL("./.upstream/hayiti/public/journal.html", import.meta.url), "utf8");
+  const dispatch: Dispatch = (user, path, method, body) =>
+    handleRequest(request(origin, path, method, body), env, user, async asset =>
+      new URL(asset.url).pathname === "/journal.html"
+        ? new Response(html, { headers: { "Content-Type": "text/html" } })
+        : new Response(null, { status: 404 }));
+  const chat = chatTools(dispatch);
+  const tripId = "test-trip";
+  const stopId = "test-stop";
+  const date = "2024-04-18";
+  const readTool = "get_day";
+  const writeTool = "add_trip_stops";
+
+  return {
+    async publicPage() {
+      const redirect = await dispatch(null, "/");
+      assert.equal(redirect.status, 302);
+      const location = new URL(redirect.headers.get("location") ?? "", origin);
+      assert.equal(location.origin, origin);
+      return dispatch(null, location.pathname + location.search);
+    },
+    guestRead: channel => channel === "web"
+      ? dispatch(null, "/api/journal") : chat.call(null, readTool, { tripId, date }),
+    listedTools: chat.listedTools,
+    readTool,
+    writeTool,
+    async createInChat(user, text) {
+      await chat.result(await chat.call(user, writeTool, {
+        tripId, title: "Synthetic trip", start: date, end: date,
+        stops: [{ id: stopId, name: text, date, sources: ["manual"], refs: ["test-ref"] }],
+      }));
+    },
+    async readInChat(user) {
+      const day = await chat.result<{ stops: { name: string }[] }>(
+        await chat.call(user, readTool, { tripId, date }));
+      return day.stops.map(stop => stop.name);
+    },
+    async readOnWeb(user) {
+      const response = await dispatch(user, "/api/journal");
+      assert.ok(response.ok);
+      return response.json() as Promise<Snapshot>;
+    },
+    recordTexts: snapshot => snapshot.trips.flatMap(trip => trip.stops.map(stop => stop.name)),
+    editOnWeb(user, snapshot, text) {
+      const trips = structuredClone(snapshot.trips);
+      const stop = trips.find(trip => trip.id === tripId)?.stops.find(stop => stop.id === stopId);
+      assert.ok(stop, "The chat-created stop must be editable on the web");
+      stop.name = text;
+      return dispatch(user, "/api/journal", "POST", { ...snapshot, trips });
+    },
+  };
+}
