@@ -14,7 +14,7 @@ A skin is a small website that sits beside your chat app. You keep talking in th
 
 A skin augments the chat app. It does not replace it.
 
-This repository is the start of a standard for skins: a starter, a skill that walks your coding agent through the build, and a contract every skin passes. Skins run with ChatGPT today. See [where skins run](#where-skins-run-today).
+This repository is the start of a standard for skins: a starter for each chat app, a skill that walks your coding agent through the build, and a contract every skin passes. ChatGPT and Claude are the first two [providers](#providers).
 
 ## Why a skin
 
@@ -73,14 +73,14 @@ The tool and route names are the starter’s. Your skin names its own.
 
 ## Thin on both sides
 
-A skin is a thin front end. It gets a thin back end for one reason: so the conversation and the website can share records. The [starter](template/) runs on about 800 lines of TypeScript, HTML and CSS, with no runtime dependencies.
+A skin is a thin front end. It gets a thin back end for one reason: so the conversation and the website can share records. The [ChatGPT starter](starters/chatgpt/) runs on about 800 lines of TypeScript, HTML and CSS, and the [Claude starter](starters/claude/) bundles its page and operator skill into one uploadable ZIP. Neither has runtime dependencies.
 
-| Part | What it does | In the starter |
-| --- | --- | --- |
-| Front end | One view and one editor. Static pages and a small script. | [`public/`](template/public/), [`src/web/`](template/src/web/) |
-| Back end | MCP tools for the chat and a web API for the website, over one account-owned store. | [`src/server/`](template/src/server/) |
-| Operator skill | Tells the chat app how to read, save and reconcile this skin’s records. | [`skills/`](template/skills/__SKIN_SLUG__/SKILL.md) |
-| Contract test | Runs the shared scenario against the real handlers. | [`test/`](template/test/contract.test.ts) |
+| Part | What it does | ChatGPT starter | Claude starter |
+| --- | --- | --- | --- |
+| Front end | One view and one editor. Static pages and a small script. | [`public/`](starters/chatgpt/public/), [`src/web/`](starters/chatgpt/src/web/) | [`public/`](starters/claude/public/), [`src/web/`](starters/claude/src/web/) |
+| Back end | Lets the chat and the website share one account-owned store. | MCP tools and a web API in [`src/server/`](starters/chatgpt/src/server/) | None of its own. Claude’s artifact database is the store. |
+| Operator skill | Tells the chat app how to read, save and reconcile this skin’s records. | [`skills/`](starters/chatgpt/skills/__SKIN_SLUG__/SKILL.md) | [`skills/`](starters/claude/skills/__SKIN_SLUG__/SKILL.md) |
+| Tests | Check the skin before it ships. | The shared scenario against the real handlers, in [`test/`](starters/chatgpt/test/contract.test.ts) | The record rules, concurrent corrections and the packaged skill, in [`test/`](starters/claude/test/journal.test.ts) |
 
 Everything else is borrowed. The chat app brings the model and the conversation. The host brings sign-in, verified identity and hosting.
 
@@ -95,23 +95,22 @@ The [contract](docs/skin-contract.md) is the standard. A skin is whatever passes
 - An edit based on stale data is rejected, so the client can reread and reconcile.
 - Accounts stay separate, even when a form opened under one account is submitted under another.
 
-Three implementations run this scenario in CI: the starter, Hayiti and weightomo.
+Three implementations run this scenario in CI: the ChatGPT starter, Hayiti and weightomo. The scenario drives request handlers, and a Claude skin has none of its own, so its round trip is [checked by hand](docs/skin-contract.md#check-the-hosted-experience).
 
 ## Build a skin
 
-Give your coding agent the [create-skin skill](skills/create-skin/SKILL.md) and one real exchange you want the skin to support. For example, “Let me log a reading session in ChatGPT, correct the book title on my phone, and ask chat what I read this week.”
+Give your coding agent the [create-skin skill](skills/create-skin/SKILL.md), the chat app you use and one real exchange you want the skin to support. For example, “Let me log a reading session in Claude, correct the book title on my phone, and ask Claude what I read this week.”
 
 To try the starter yourself, use Node.js 24.12 or later and run these commands from a checkout of this repository:
 
 ```sh
-node scripts/create-skin.ts reading-journal ../reading-journal
+node scripts/create-skin.ts reading-journal ../reading-journal --provider chatgpt
 cd ../reading-journal
 npm ci
 npm run check
-npm run dev
 ```
 
-Open the local URL printed by the development server. The generated reading journal starts empty and includes a working web editor, MCP tools, a database migration, its own operator skill, and the contract tests. Its README covers local development and binding the app to a new ChatGPT Site. The output directory must be new. To give it its own Git history, run `git init` in that directory before committing it to the destination repository.
+Use `--provider claude` for a Claude skin. The generated reading journal starts empty and includes a working editor, its own operator skill and its tests. Its README covers running it with that provider. The output directory must be new. To give it its own Git history, run `git init` in that directory before committing it to the destination repository.
 
 ## In this repository
 
@@ -124,7 +123,7 @@ flowchart LR
 ```
 
 - [Creator skill](skills/create-skin/SKILL.md) guides an agent through generating, adapting and verifying a new skin. The operator skill it puts in each skin explains how the chat app should work with that domain’s data.
-- [Starter](template/) includes the public home, signed-in journal, web API, MCP endpoint and per-user storage. Adapt the record model and interface to the domain.
+- [Starters](starters/) hold one starting point for each provider. The ChatGPT starter includes the public home, signed-in journal, web API, MCP endpoint and per-user storage. The Claude starter is one artifact page and the skill that publishes it. Adapt the record model and interface to the domain.
 - [Shared contract](docs/skin-contract.md) defines the behavior users can rely on across skins, including account isolation, corrections and retries.
 - [Reference adapters](docs/reference-apps.md) run that contract against pinned revisions of Hayiti and weightomo.
 
@@ -136,13 +135,22 @@ npm run check
 npm run check:references
 ```
 
-The first check type-checks the kit, exercises the generator and builds and tests a freshly generated project. The reference check fetches pinned revisions of the two public repositories and exercises their handlers with synthetic accounts and disposable storage. When a shared behavior changes, run all three implementations and record which applications need an update.
+The first check type-checks the kit, exercises the generator and builds and tests a freshly generated project for each provider. The reference check fetches pinned revisions of the two public repositories and exercises their handlers with synthetic accounts and disposable storage. When a shared behavior changes, run all three implementations and record which applications need an update.
 
-## Where skins run today
+## Providers
 
-Skins run with ChatGPT today. They are hosted on [ChatGPT Sites](https://learn.chatgpt.com/docs/sites), which serves the website, signs visitors in with their ChatGPT account, provides the database and exposes the skin’s MCP tools to the conversation. That is what keeps a skin thin. The starter never sees a password or a token, and it never calls a model.
+A provider is the chat app a skin works with. You choose it when you create the skin, and each one has its own starter. A skin borrows hosting, sign-in and storage from its provider. That is what keeps it thin. Neither starter ever sees a password or calls a model.
 
-The [executable contract](contract/verify.ts) is not tied to ChatGPT. It checks MCP tools, a website and one verified account behind both. What ties the starter to ChatGPT is small: where the verified identity comes from, where sign-in lives and where it is deployed. The kit ships the ChatGPT version only.
+| | ChatGPT | Claude |
+| --- | --- | --- |
+| Where the skin runs | [ChatGPT Sites](https://learn.chatgpt.com/docs/sites) | A Claude artifact |
+| Who signs people in | Sites, with the visitor’s ChatGPT account | Claude, with the viewer’s Claude account |
+| Where records live | A database Sites provides | A database the artifact provides |
+| How the chat reaches them | The skin’s MCP tools | Claude reads and writes the artifact’s database |
+| Who can use one copy | Anyone who signs in gets a private journal | You, and contributors inside your organization. Anyone else publishes their own copy. |
+| How it is checked | The shared contract in CI. Hayiti and weightomo run on Sites. | Its own tests in CI. The chat side was run against a live artifact: a save, a correction and a refused stale write. |
+
+To add a provider, add its starter under [`starters/`](starters/). The generator offers every starter it finds there.
 
 ## License
 
