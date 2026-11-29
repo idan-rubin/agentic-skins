@@ -25,7 +25,7 @@ The [shared scenario](../contract/verify.ts) discovers the MCP read and write to
 
 Supply a `SkinAdapter` for the new domain. Pass real HTTP requests to the production handlers and supply disposable storage at the host boundary. Translate the domain record into one editable value for comparison. A travel stop's name and a weight journal note's text are both valid projections. Keep the test snapshot intact to exercise the stale-write case.
 
-The [reference adapters](../references/) run exactly this scenario against [Hayiti and weightomo](reference-apps.md). A generated ChatGPT skin receives its own copy. A Claude skin has no handlers to drive: Claude’s artifact database is its back end. Its tests cover the record rules and the built page, and its round trip is a hosted check. When a shared behavior evolves, update the scenario, run it against the starter and both references, and identify any peer that needs a follow-up.
+The [reference adapters](../references/) run exactly this scenario against [Hayiti and weightomo](reference-apps.md). A generated ChatGPT skin receives its own copy. A Claude skin has no handlers to drive: Claude's artifact database is its back end. Its tests cover the record rules, concurrent corrections and the packaged skill, and its round trip is a hosted check. When a shared behavior evolves, update the scenario, run it against the starter and both references, and identify any peer that needs a follow-up.
 
 ## Check the hosted experience
 

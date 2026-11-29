@@ -80,7 +80,7 @@ A skin is a thin front end. It gets a thin back end for one reason: so the conve
 | Front end | One view and one editor. Static pages and a small script. | [`public/`](starters/chatgpt/public/), [`src/web/`](starters/chatgpt/src/web/) | [`public/`](starters/claude/public/), [`src/web/`](starters/claude/src/web/) |
 | Back end | Lets the chat and the website share one account-owned store. | MCP tools and a web API in [`src/server/`](starters/chatgpt/src/server/) | None of its own. Claude’s artifact database is the store. |
 | Operator skill | Tells the chat app how to read, save and reconcile this skin’s records. | [`skills/`](starters/chatgpt/skills/__SKIN_SLUG__/SKILL.md) | [`skills/`](starters/claude/skills/__SKIN_SLUG__/SKILL.md) |
-| Tests | Check the skin before it ships. | The shared scenario against the real handlers, in [`test/`](starters/chatgpt/test/contract.test.ts) | The record rules and the built page, in [`test/`](starters/claude/test/journal.test.ts) |
+| Tests | Check the skin before it ships. | The shared scenario against the real handlers, in [`test/`](starters/chatgpt/test/contract.test.ts) | The record rules, concurrent corrections and the packaged skill, in [`test/`](starters/claude/test/journal.test.ts) |
 
 Everything else is borrowed. The chat app brings the model and the conversation. The host brings sign-in, verified identity and hosting.
 

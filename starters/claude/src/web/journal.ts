@@ -163,7 +163,7 @@ async function submit(): Promise<void> {
       if (stored.exists) {
         const data = stored.data();
         if (!isObject(data)) throw new Error('Unexpected stored entry');
-        // A later correction may already have retired this write's key by setting it to null.
+        // A later correction may already have retired this write's marker by setting it to null.
         committed = !changes || Object.keys(changes).every(key => changes[key] === null || Object.hasOwn(data, key));
       }
     }

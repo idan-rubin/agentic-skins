@@ -21,21 +21,23 @@ Each entry is one document in the collection `data/users/me/journal/entries` of 
 
 `date` is the user's local date in `YYYY-MM-DD` format. `title` has 1 to 200 characters. `note` has up to 2,000 characters. Use an empty note if none was given.
 
-### Read corrections
+### Corrections
 
-The three fields above hold the base entry. Both the page and chat save corrections as extra fields on the same document, so two writers can both keep their changes. Read these fields on every lookup, including date filtering and summaries.
+The three fields always hold the latest saved value. Use them for every lookup, date filter and summary.
 
-For each of `title`, `date`, and `note`, collect the non-null `edit_<field>_<uuid>` objects. Each has a `base` (the original stored field when read) and a `value` (the user's correction).
+Each correction also leaves a marker on the same document: a field named `edit_<field>_<uuid>` that holds the corrected value. A null marker has been replaced. Markers keep both sides when the page and chat correct one field at the same moment. If a field has two or more non-null markers with different values, show those values and ask which to keep before treating one as final.
 
-- With no active corrections, use the stored field.
-- Otherwise collect their distinct `value`s. Include the stored field as another choice if any correction's `base` differs from the stored field.
-- A single choice is the effective value. For example, a stored note of “40 pages” with a correction from “40 pages” to “42 pages” now reads “42 pages”. Different fields merge independently. If a field has several choices, show them and ask which to keep before treating one as final.
+A correction that changes the note to “42 pages” is this update:
+
+```json
+{ "note": "42 pages", "edit_note_7b2e94d0-1c3a-4f58-9a67-2d8c5e1f4a90": "42 pages" }
+```
 
 ## Read, save and correct
 
 1. Read the collection before writing. If the read fails, say the journal could not be read.
 2. For a new entry, choose a stable ID and keep it through retries. If the date or intended book is ambiguous, resolve it from the conversation or ask.
-3. For a correction, select the existing entry, reuse its ID, and preserve every field outside the requested change. If several entries match, ask which one the user means.
-4. Correct an existing entry with one field update pinned to the document version you read. For each field you change, set the active correction keys you saw for that field to null, then add a fresh `edit_<field>_<uuid>` key containing the original stored field as `base` and the agreed `value`. For example, changing the base note “40 pages” to “42 pages” adds `{"base":"40 pages","value":"42 pages"}` under the fresh note key. Keep the three base fields and unrelated metadata intact. Reuse the correction key on retry. If the write is refused, reread and reconcile.
-5. After a successful write, read the entry and verify its contents before confirming the save. If a reply is lost, reread before retrying. A matching entry or an existing correction key means the write landed. A null correction key means a later edit replaced it. Report the current value before deciding whether another change is needed.
+3. For a correction, select the existing entry and reuse its ID. If several entries match, ask which one the user means.
+4. Correct an existing entry with one field update pinned to the document version you read. For each field you change, set the field to the agreed value, set every non-null marker you saw for that field to null, and add a marker with a fresh UUID that holds the same value. Leave every other field as it is. Reuse the marker's name on retry. If the write is refused, reread and reconcile.
+5. After a successful write, read the entry and verify its contents before confirming the save. If a reply is lost, reread before retrying. A matching entry or your marker means the write landed. If your marker is null, a later edit replaced it. Report the current value before deciding whether another change is needed.
 6. For summaries, read the entries and describe what the journal actually contains. Bring prior conversation history into the journal only when the user requests that transfer.

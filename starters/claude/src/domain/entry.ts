@@ -38,10 +38,12 @@ export function isEntry(value: unknown): value is ReadingEntry {
 export function entriesIn<T extends ReadingEntry>(
   entries: ReadonlyMap<string, T>,
   month: string,
-  dates: (entry: T) => readonly string[] = entry => [entry.date],
+  dates: (entry: T) => readonly string[] = (entry) => [entry.date],
 ): [id: string, entry: T][] {
   return [...entries]
-    .filter(([, entry]) => dates(entry).some(date => date.startsWith(month + "-")))
+    .filter(([, entry]) =>
+      dates(entry).some((date) => date.startsWith(month + "-")),
+    )
     .sort(
       ([firstId, first], [secondId, second]) =>
         second.date.localeCompare(first.date) ||

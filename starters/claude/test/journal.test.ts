@@ -6,19 +6,23 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { unzipSync } from "fflate";
-import { Window, type HTMLInputElement, type HTMLButtonElement } from "happy-dom";
+import {
+  Window,
+  type HTMLInputElement,
+  type HTMLButtonElement,
+} from "happy-dom";
 import { runInNewContext } from "node:vm";
 import { setImmediate } from "node:timers/promises";
 import { buildPage, buildSkill } from "../scripts/build.ts";
-import { correction, readEntry } from "../src/domain/corrections.ts";
-import {
-  entriesIn,
-  isEntry,
-  type ReadingEntry,
-} from "../src/domain/entry.ts";
+import { correction, fields, readEntry } from "../src/domain/corrections.ts";
+import { entriesIn, isEntry, type ReadingEntry } from "../src/domain/entry.ts";
 
-const changeId = (n: number) => "00000000-0000-4000-8000-" + String(n).padStart(12, "0");
+const changeId = (n: number) =>
+  "00000000-0000-4000-8000-" + String(n).padStart(12, "0");
+const marker = (field: string, n: number) =>
+  "edit_" + field + "_" + changeId(n);
 const dune: ReadingEntry = { date: "2026-01-18", title: "Dune", note: "" };
+const withNote = (note: string): ReadingEntry => ({ ...dune, note });
 
 test("an entry is a dated title with an optional note", () => {
   for (const entry of [
@@ -63,49 +67,93 @@ test("a month shows its own entries, newest first", () => {
   assert.deepEqual(entriesIn(entries, "2026-03"), []);
 });
 
-test("a delayed page save merges independent edits and preserves unknown fields", () => {
-  const stored = { ...dune, source: "chat", edit_note_source: { base: "", value: "metadata" } };
-  const changes = correction(readEntry(stored)!, { ...dune, note: "40 pages" }, changeId(1));
-  const latest = { ...stored, title: "Dune Messiah", ...changes };
-  const entry = readEntry(latest)!;
-  assert.deepEqual([entry.title, entry.note, latest.source], ["Dune Messiah", "40 pages", "chat"]);
-  assert.deepEqual(Object.keys(changes), ["edit_note_" + changeId(1)]);
+test("a correction sets its field and leaves the other fields alone", () => {
+  const changes = correction(readEntry(dune)!, withNote("40"), changeId(1));
+  assert.deepEqual(changes, { note: "40", [marker("note", 1)]: "40" });
+  const record = { ...dune, title: "Dune Messiah", ...changes };
+  const entry = readEntry(record)!;
+  assert.deepEqual([entry.title, entry.note], ["Dune Messiah", "40"]);
   assert.deepEqual(correction(entry, entry, changeId(2)), {});
+  const next = correction(entry, { ...entry, note: "41" }, changeId(2));
+  assert.deepEqual(next, {
+    note: "41",
+    [marker("note", 1)]: null,
+    [marker("note", 2)]: "41",
+  });
+  assert.deepEqual(readEntry({ ...record, ...next })!.state.note.choices, [
+    "41",
+  ]);
 });
 
-test("concurrent changes to the same field survive until the user resolves them", () => {
+test("two edits to one field both survive until the user picks one", () => {
   const opened = readEntry(dune)!;
-  const first = correction(opened, { ...dune, note: "40" }, changeId(3));
-  const second = correction(opened, { ...dune, note: "41" }, changeId(4));
-  const record = { ...dune, ...first, ...second, note: "42" };
+  const first = correction(opened, withNote("40"), changeId(1));
+  const second = correction(opened, withNote("41"), changeId(2));
+  const record = { ...dune, ...first, ...second };
   const conflicted = readEntry(record)!;
-  assert.deepEqual(conflicted.state.note.choices, ["40", "41", "42"]);
-  const resolution = correction(conflicted, { ...dune, note: "42" }, changeId(5));
-  assert.deepEqual(readEntry({ ...record, ...resolution })!.state.note.choices, ["42"]);
-  const late = correction(opened, { ...dune, note: "43" }, changeId(6));
-  assert.deepEqual(new Set(readEntry({ ...record, ...resolution, ...late })!.state.note.choices), new Set(["42", "43"]));
+  assert.deepEqual(conflicted.state.note.choices, ["41", "40"]);
+  const resolved = {
+    ...record,
+    ...correction(conflicted, withNote("41"), changeId(3)),
+  };
+  assert.deepEqual(readEntry(resolved)!.state.note.choices, ["41"]);
+  const late = correction(opened, withNote("43"), changeId(4));
+  assert.deepEqual(readEntry({ ...resolved, ...late })!.state.note.choices, [
+    "43",
+    "41",
+  ]);
 });
 
-test("reverting a page edit to the base value still records an explicit choice", () => {
-  const first = correction(readEntry(dune)!, { ...dune, note: "40" }, changeId(3));
+test("clearing a note is a correction like any other", () => {
+  const first = correction(readEntry(dune)!, withNote("40"), changeId(1));
   const opened = readEntry({ ...dune, ...first })!;
-  const revert = correction(opened, dune, changeId(7));
-  const late = correction(opened, { ...dune, note: "41" }, changeId(8));
-  assert.deepEqual(readEntry({ ...dune, ...first, ...revert, ...late })!.state.note.choices, ["", "41"]);
+  const cleared = correction(opened, dune, changeId(2));
+  const late = correction(opened, withNote("41"), changeId(3));
+  assert.deepEqual(
+    readEntry({ ...dune, ...first, ...cleared, ...late })!.state.note.choices,
+    ["41", ""],
+  );
 });
 
-test("the page accepts the entry the operator skill teaches", () => {
+test("a plain write replaces earlier corrections, and only valid markers count", () => {
+  const entry = readEntry({
+    ...withNote("42"),
+    [marker("note", 1)]: "40",
+    [marker("note", 2)]: null,
+    [marker("note", 3)]: 41,
+    [marker("note", 4)]: "n".repeat(2001),
+    [marker("date", 5)]: "2026-02-30",
+    [marker("title", 6)]: " ",
+    [marker("note", 7)]: "40",
+    edit_note_source: "not a marker",
+  })!;
+  assert.deepEqual(
+    fields.map((field) => entry.state[field]),
+    [
+      { keys: [], choices: ["Dune"] },
+      { keys: [], choices: ["2026-01-18"] },
+      { keys: [marker("note", 1), marker("note", 7)], choices: ["42"] },
+    ],
+  );
+});
+
+test("the page accepts the entry and the correction the operator skill teaches", () => {
   const skill = readFileSync(
     new URL("../skills/__SKIN_SLUG__/SKILL.md", import.meta.url),
     "utf8",
   );
-  const example = /```json\n([\s\S]*?)```/.exec(skill)?.[1];
-  assert.ok(example, "The skill shows an example entry");
-  assert.ok(isEntry(JSON.parse(example)));
+  const [entry, update] = [...skill.matchAll(/```json\n([\s\S]*?)```/g)].map(
+    ([, example]) => JSON.parse(example!) as Record<string, unknown>,
+  );
+  assert.ok(isEntry(entry), "The skill shows an example entry");
+  assert.ok(update, "The skill shows an example correction");
+  const corrected = readEntry({ ...entry, ...update })!;
+  assert.equal(corrected.note, update.note);
+  assert.equal(corrected.state.note.keys.length, 1);
   assert.match(skill, /data\/users\/me\/journal\/entries/);
 });
 
-test("the built page is one self-contained artifact file", async t => {
+test("the built page is one self-contained artifact file", async (t) => {
   const page = await buildPage();
   assert.match(page, /^<title>[^<]+<\/title>/);
   assert.doesNotMatch(page, /<!doctype|<(?:html|head|body)[\s>]/i);
@@ -119,7 +167,7 @@ test("the built page is one self-contained artifact file", async t => {
   assert.ok(page.length < 100_000);
 });
 
-test("a listener error clears the editor and blocks late snapshots and save acknowledgements", async t => {
+test("a listener error clears the editor and blocks late snapshots and save acknowledgements", async (t) => {
   const window = new Window();
   t.after(() => window.happyDOM.close());
   const { document } = window;
@@ -141,17 +189,24 @@ test("a listener error clears the editor and blocks late snapshots and save ackn
     doc: () => ({
       update() {
         writes++;
-        return new Promise<void>(resolve => { finishWrite = resolve; });
+        return new Promise<void>((resolve) => {
+          finishWrite = resolve;
+        });
       },
     }),
   };
   const claude = {
-    use: async (name: string) => name === "db"
-      ? { doc: () => ({ collection: () => journal }) }
-      : { id: async () => "reader" },
+    use: async (name: string) =>
+      name === "db"
+        ? { doc: () => ({ collection: () => journal }) }
+        : { id: async () => "reader" },
   };
   runInNewContext(document.querySelector("script")!.textContent, {
-    document, window: { claude }, crypto, setTimeout, clearTimeout,
+    document,
+    window: { claude },
+    crypto,
+    setTimeout,
+    clearTimeout,
   });
   await setImmediate();
   const month = document.querySelector<HTMLInputElement>("#period")!;
@@ -160,7 +215,9 @@ test("a listener error clears the editor and blocks late snapshots and save ackn
   document.querySelector<HTMLButtonElement>("li button")!.click();
   const note = document.querySelector("textarea")!;
   note.value = "Unsaved note";
-  document.querySelector("form")!.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  document
+    .querySelector("form")!
+    .dispatchEvent(new window.Event("submit", { cancelable: true }));
   assert.equal(writes, 1);
 
   fail();
@@ -173,16 +230,28 @@ test("a listener error clears the editor and blocks late snapshots and save ackn
   assert.equal(document.querySelector("dialog")!.open, false);
   assert.equal(note.value, "");
   assert.ok(document.querySelector<HTMLButtonElement>("#new")!.disabled);
-  assert.equal(window.getComputedStyle(document.querySelector("#toolbar")!).display, "none");
+  assert.equal(
+    window.getComputedStyle(document.querySelector("#toolbar")!).display,
+    "none",
+  );
   assert.match(document.querySelector("#status")!.textContent, /unavailable/);
 });
 
-test("the uploadable ZIP contains the skill folder and the exact built files", async t => {
+test("the uploadable ZIP contains the skill folder and the exact built files", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "journal-skill-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   await buildSkill(pathToFileURL(dir + "/"));
   const files = unzipSync(await readFile(join(dir, "__SKIN_SLUG__.zip")));
   const paths = ["__SKIN_SLUG__/SKILL.md", "__SKIN_SLUG__/journal.html"];
-  assert.deepEqual(Object.keys(files).filter(path => !path.endsWith("/")).sort(), paths);
-  for (const path of paths) assert.deepEqual(Buffer.from(files[path]!), await readFile(join(dir, path)));
+  assert.deepEqual(
+    Object.keys(files)
+      .filter((path) => !path.endsWith("/"))
+      .sort(),
+    paths,
+  );
+  for (const path of paths)
+    assert.deepEqual(
+      Buffer.from(files[path]!),
+      await readFile(join(dir, path)),
+    );
 });
