@@ -1,23 +1,48 @@
-# gpt-skins
+# agentic-skins
 
-Build a companion app for ChatGPT. Each generated repository gives the conversation and a private website access to the same saved records. A user can log something in chat, correct it on the website, and ask ChatGPT to read back the correction.
+Give one conversation or project a view of its own. Reconstruct a trip in chat, then open a map to put two stops in the right order. Log meals as you go, then open a journal to see how your week went.
 
-## Reference apps
+A *skin* augments the chat app you already use. The conversation, the assistant, and its connected tools stay there. The skin adds a small website for the part of the task that’s easier to see or edit. This repository gives you a TypeScript starter and a skill for building one.
 
-| App | What the user does | Source |
-| --- | --- | --- |
-| Hayiti | Reconstruct a trip in chat, review the stops on a daily map, and correct the itinerary. Guests can also keep a draft on their device. | [idan-rubin/hayiti](https://github.com/idan-rubin/hayiti) |
-| weightomo | Log meals and activity in chat, review daily and weekly trends, and correct a meal in a signed-in journal. | [idan-rubin/weightomo](https://github.com/idan-rubin/weightomo) |
+## Two conversations, two views
 
-Both apps run against the same [executable contract](contract/verify.ts) in this repository’s CI. Their [reference adapters](docs/reference-apps.md) show how each app maps its own record types, storage and tools to that contract.
+<p>
+  <a href="https://github.com/idan-rubin/hayiti/blob/647da72205cff5351880902281887219cacc7738/docs/screenshots/sample-stops.png"><img src="https://raw.githubusercontent.com/idan-rubin/hayiti/647da72205cff5351880902281887219cacc7738/docs/screenshots/sample-stops.png" width="215" align="top" alt="Hayiti sample itinerary. Seven numbered stops on a Tel Aviv map, with an editable list below."></a>
+  <a href="https://github.com/idan-rubin/weightomo/blob/ef47fa3472f5d638783f5883579904842ba15e76/docs/screenshots/journal-populated-fixture.webp"><img src="https://raw.githubusercontent.com/idan-rubin/weightomo/ef47fa3472f5d638783f5883579904842ba15e76/docs/screenshots/journal-populated-fixture.webp" width="215" align="top" alt="weightomo fictional journal. A day of meals, activity and a saved coaching note from ChatGPT."></a>
+</p>
 
-## Create an app
+- [Hayiti](https://github.com/idan-rubin/hayiti) turns a trip conversation into a daily map. In the sample itinerary above, the numbers on the map match the stops in the list. Reorder the list to correct the route.
+- [weightomo](https://github.com/idan-rubin/weightomo) gives a food and activity conversation a journal. The fictional day above brings meals, watch readings and a note from ChatGPT into one view. Browse by date or step back to see a weekly trend.
 
-Give your coding agent the [create-skin skill](skills/create-skin/SKILL.md) and one real exchange you want the app to support. For example, “Let me log a reading session in ChatGPT, correct the book title on my phone, and ask chat what I read this week.”
+## How an edit gets back to chat
 
-To try the starter yourself, use Node.js 24.12 or later and run these commands from a checkout of this repository:
+Say you remember that the museum came **before** the café. You can fix the order on the map and carry on with the conversation.
+
+```mermaid
+flowchart TD
+    accTitle: Correcting a trip on the map
+    accDescr: Chat saves the café first. You move the museum ahead of it on the map. The next chat read returns the museum first.
+    C["Chat app"] -->|Save café first| T["Saved trip"]
+    T -->|Open route| M["Trip map"]
+    M -->|Move museum first| T
+    T -->|Read new order| C
+```
+
+The map and the assistant use the same saved trip. The host signs you in. A thin backend reads and writes records for that account, through a web API for the site and Model Context Protocol (MCP) tools for the assistant. The journal contains the records you choose to save or import. Your chat history stays in the chat app.
+
+Hayiti and weightomo work with ChatGPT today. Claude Code can follow the same creator skill to build a skin. Access to the two existing private journals from Claude chat still needs end-to-end verification.
+
+## Build a skin
+
+Give your coding agent the [creator skill](skills/create-skin/SKILL.md) and describe one thing you’d like to do in chat and one thing you’d rather do on screen.
+
+> Build me a reading journal. When I finish a book, I want to tell chat the title and one thing I liked. On my phone, I want to browse by month and fix a title. When I ask what I read, use the corrected title.
+
+To try the reading journal locally, run these commands with Node.js 24.12 or later.
 
 ```sh
+git clone https://github.com/idan-rubin/agentic-skins.git
+cd agentic-skins
 node scripts/create-skin.ts reading-journal ../reading-journal
 cd ../reading-journal
 npm ci
@@ -25,20 +50,10 @@ npm run check
 npm run dev
 ```
 
-Open the local URL printed by the development server. The generated reading journal starts empty and includes a working web editor, MCP tools, a database migration, its own operator skill, and the contract tests. Its README covers local development and binding the app to a new ChatGPT Site. The output directory must be new. To give it its own Git history, run `git init` in that directory before committing it to the destination repository.
+Open the URL printed by the server. You’ll start with an empty journal for a fictional local account. The [starter README](template/README.md) covers connecting a deployed app to ChatGPT and giving it its own private storage.
 
-## How the pieces fit
+## What stays the same across skins
 
-- [Creator skill](skills/create-skin/SKILL.md) guides an agent through generating, adapting and verifying a new app. The operator skill it puts in each app explains how ChatGPT should work with that domain’s data.
-- [TypeScript starter](template/) includes the public home, signed-in journal, web API, MCP endpoint and per-user storage. Adapt the record model and interface to the domain.
-- [Shared contract](docs/skin-contract.md) defines the behavior users can rely on across apps, including account isolation, corrections and retries.
+Each project chooses its records and its interface. The [shared contract](docs/skin-contract.md) defines how sign-in, saves, corrections and retries behave. The [reference guide](docs/reference-apps.md) shows how Hayiti and weightomo meet that contract with different storage and tools.
 
-## Verify the kit
-
-```sh
-npm ci
-npm run check
-npm run check:references
-```
-
-The first check type-checks the kit, exercises the generator and builds and tests a freshly generated project. The reference check fetches pinned revisions of the two public repositories and exercises their handlers with synthetic accounts and disposable storage. When a shared behavior changes, run all three implementations and record which applications need an update.
+From the kit root, run `npm ci`, `npm run check` and `npm run check:references` to test the generator, a freshly generated app and both reference implementations.
