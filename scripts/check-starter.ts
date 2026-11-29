@@ -11,7 +11,6 @@ if (!npm) throw new Error("Run this check with npm run check.");
 const scratch = await mkdtemp(join(tmpdir(), "agentic-skins-check-"));
 
 try {
-  // Every provider's starter is generated fresh and has to pass its own check.
   for (const provider of await providers()) {
     const output = join(scratch, provider, "reading-journal");
     await mkdir(join(scratch, provider));

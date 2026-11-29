@@ -34,7 +34,6 @@ for (const provider of await providers()) {
     assert.match(await read("skills/reading-room/SKILL.md"), /Reading Room/);
     const { version } = JSON.parse(await readFile(join(factory, "package.json"), "utf8"));
     assert.deepEqual(JSON.parse(await read(".agentic-skins.json")), { generator: "agentic-skins", version, provider });
-    // Only a starter that adapts the shared contract receives the scenario.
     const contract = join(target, "test/contract/verify.ts");
     if (existsSync(join(factory, "starters", provider, "test/contract.test.ts"))) {
       assert.equal(await readFile(contract, "utf8"), await readFile(join(factory, "contract/verify.ts"), "utf8"));

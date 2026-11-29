@@ -2,7 +2,6 @@ import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
-/** The whole skin as one artifact page: markup, styles and the bundled script. */
 export async function buildPage(): Promise<string> {
   const [page, script] = await Promise.all([
     readFile(new URL('../public/journal.html', import.meta.url), 'utf8'),

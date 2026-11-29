@@ -5,7 +5,6 @@ export interface ReadingEntry {
   note: string;
 }
 
-/** Saved entries by their stable ID. */
 export type Entries = ReadonlyMap<string, ReadingEntry>;
 
 export function isObject(value: unknown): value is Record<string, unknown> {
@@ -38,7 +37,6 @@ export function isEntry(value: unknown): value is ReadingEntry {
   );
 }
 
-/** One month of the journal, newest first. */
 export function entriesIn(
   entries: Entries,
   month: string,
@@ -52,7 +50,6 @@ export function entriesIn(
     );
 }
 
-/** True when the saved entry is no longer the one an editor opened. */
 export function changedSince(
   opened: ReadingEntry | undefined,
   saved: ReadingEntry | undefined,

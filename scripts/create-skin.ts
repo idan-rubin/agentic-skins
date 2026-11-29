@@ -11,7 +11,6 @@ const excluded = (name: string): boolean =>
   ignored.has(name) || name === ".env" || (name.startsWith(".env.") && name !== ".env.example") ||
   /\.(?:sqlite|sqlite3|db)(?:-(?:shm|wal|journal))?$/.test(name);
 
-/** A provider is the chat app a skin works with. Each one has a starter under starters/. */
 export async function providers(): Promise<string[]> {
   const entries = await readdir(starters, { withFileTypes: true });
   return entries.filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
