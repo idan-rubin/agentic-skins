@@ -1,6 +1,6 @@
 # Reference implementations
 
-[Hayiti](https://github.com/idan-rubin/hayiti) and [weightomo](https://github.com/idan-rubin/weightomo) are the two working apps behind this kit. Both were built for ChatGPT and run on ChatGPT Sites. Both let the website and ChatGPT update the same private records. Each demonstrates a different interface and persistence model.
+[Hayiti](https://github.com/idan-rubin/hayiti) and [weightomo](https://github.com/idan-rubin/weightomo) are the two working apps behind this kit. Both let the website and ChatGPT update the same private records. Each demonstrates a different interface and persistence model.
 
 | | Hayiti | weightomo |
 | --- | --- | --- |

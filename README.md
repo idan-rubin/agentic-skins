@@ -14,7 +14,7 @@ A skin is a small website that sits beside your chat app. You keep talking in th
 
 A skin augments the chat app. It does not replace it.
 
-This repository is the start of a standard for skins: a starter, a skill that walks your coding agent through the build, and a contract every skin passes. You create a skin for the chat app you use. ChatGPT and Claude are the first two [providers](#providers).
+This repository is the start of a standard for skins: a starter, a skill that walks your coding agent through the build, and a contract every skin passes. Skins run with ChatGPT today. See [where skins run](#where-skins-run-today).
 
 ## Why a skin
 
@@ -73,13 +73,12 @@ The tool and route names are the starter’s. Your skin names its own.
 
 ## Thin on both sides
 
-A skin is a thin front end. It gets a thin back end for one reason: so the conversation and the website can share records. The [starter](template/) runs on about 1,100 lines of TypeScript, HTML and CSS, with no runtime dependencies.
+A skin is a thin front end. It gets a thin back end for one reason: so the conversation and the website can share records. The [starter](template/) runs on about 800 lines of TypeScript, HTML and CSS, with no runtime dependencies.
 
 | Part | What it does | In the starter |
 | --- | --- | --- |
 | Front end | One view and one editor. Static pages and a small script. | [`public/`](template/public/), [`src/web/`](template/src/web/) |
 | Back end | MCP tools for the chat and a web API for the website, over one account-owned store. | [`src/server/`](template/src/server/) |
-| Host | Tells the journal who is signed in and where sign-in lives. One interface, one implementation per host. | [`src/server/host.ts`](template/src/server/host.ts) |
 | Operator skill | Tells the chat app how to read, save and reconcile this skin’s records. | [`skills/`](template/skills/__SKIN_SLUG__/SKILL.md) |
 | Contract test | Runs the shared scenario against the real handlers. | [`test/`](template/test/contract.test.ts) |
 
@@ -100,19 +99,19 @@ Three implementations run this scenario in CI: the starter, Hayiti and weightomo
 
 ## Build a skin
 
-Give your coding agent the [create-skin skill](skills/create-skin/SKILL.md), the chat app you use and one real exchange you want the skin to support. For example, “Let me log a reading session in Claude, correct the book title on my phone, and ask Claude what I read this week.”
+Give your coding agent the [create-skin skill](skills/create-skin/SKILL.md) and one real exchange you want the skin to support. For example, “Let me log a reading session in ChatGPT, correct the book title on my phone, and ask chat what I read this week.”
 
 To try the starter yourself, use Node.js 24.12 or later and run these commands from a checkout of this repository:
 
 ```sh
-node scripts/create-skin.ts reading-journal ../reading-journal --provider claude
+node scripts/create-skin.ts reading-journal ../reading-journal
 cd ../reading-journal
 npm ci
 npm run check
 npm run dev
 ```
 
-Choose `--provider chatgpt` or `--provider claude`. Open the local URL printed by the development server. The generated reading journal starts empty and includes a working web editor, MCP tools, a database migration, its own operator skill, and the contract tests. Its README covers local development, and its hosting guide covers deployment. The output directory must be new. To give it its own Git history, run `git init` in that directory before committing it to the destination repository.
+Open the local URL printed by the development server. The generated reading journal starts empty and includes a working web editor, MCP tools, a database migration, its own operator skill, and the contract tests. Its README covers local development and binding the app to a new ChatGPT Site. The output directory must be new. To give it its own Git history, run `git init` in that directory before committing it to the destination repository.
 
 ## In this repository
 
@@ -125,7 +124,7 @@ flowchart LR
 ```
 
 - [Creator skill](skills/create-skin/SKILL.md) guides an agent through generating, adapting and verifying a new skin. The operator skill it puts in each skin explains how the chat app should work with that domain’s data.
-- [Starter](template/) includes the public home, signed-in journal, web API, MCP endpoint, per-user storage and a host for each provider. Adapt the record model and interface to the domain.
+- [Starter](template/) includes the public home, signed-in journal, web API, MCP endpoint and per-user storage. Adapt the record model and interface to the domain.
 - [Shared contract](docs/skin-contract.md) defines the behavior users can rely on across skins, including account isolation, corrections and retries.
 - [Reference adapters](docs/reference-apps.md) run that contract against pinned revisions of Hayiti and weightomo.
 
@@ -137,20 +136,13 @@ npm run check
 npm run check:references
 ```
 
-The first check type-checks the kit, exercises the generator and builds and tests a freshly generated project for each provider. The reference check fetches pinned revisions of the two public repositories and exercises their handlers with synthetic accounts and disposable storage. When a shared behavior changes, run all three implementations and record which applications need an update.
+The first check type-checks the kit, exercises the generator and builds and tests a freshly generated project. The reference check fetches pinned revisions of the two public repositories and exercises their handlers with synthetic accounts and disposable storage. When a shared behavior changes, run all three implementations and record which applications need an update.
 
-## Providers
+## Where skins run today
 
-A provider is the chat app a skin works with. You choose it when you create the skin. It sets the name in the skin’s pages and documents, and it picks the host that signs people in.
+Skins run with ChatGPT today. They are hosted on [ChatGPT Sites](https://learn.chatgpt.com/docs/sites), which serves the website, signs visitors in with their ChatGPT account, provides the database and exposes the skin’s MCP tools to the conversation. That is what keeps a skin thin. The starter never sees a password or a token, and it never calls a model.
 
-| Provider | Host | Who signs people in | How it is tested |
-| --- | --- | --- | --- |
-| `chatgpt` | [ChatGPT Sites](https://learn.chatgpt.com/docs/sites) | Sites, with the visitor’s ChatGPT account | The contract in CI. Hayiti and weightomo run on Sites. |
-| `claude` | Any host with a sign-in | A sign-in service you choose, which vouches with a signed token | The contract in CI, with test tokens. Not yet run against a live Claude connection. |
-
-The journal is the same code for both. Only the [host](template/src/server/host.ts) differs. It is one small interface that says who is signed in and where sign-in lives. ChatGPT Sites serves the website, signs visitors in, provides the database and exposes the skin’s MCP tools to the conversation, which keeps a ChatGPT skin thinnest. Claude has no hosting of its own. A Claude skin runs on a host you choose, and Claude connects to it as a custom connector over OAuth. On either host the starter never sees a password and never calls a model.
-
-Both hosts ship in every skin, and the generated [hosting guide](template/docs/hosting.md) covers each. To add a provider, add it to the [generator’s list](scripts/create-skin.ts). If it needs a new way to sign people in, implement the host interface.
+The [executable contract](contract/verify.ts) is not tied to ChatGPT. It checks MCP tools, a website and one verified account behind both. What ties the starter to ChatGPT is small: where the verified identity comes from, where sign-in lives and where it is deployed. The kit ships the ChatGPT version only.
 
 ## License
 

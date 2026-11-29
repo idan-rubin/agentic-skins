@@ -3,13 +3,8 @@ import { JournalError, json, privateHeaders, readJson } from "./http.ts";
 import type { Journal } from "./journal.ts";
 
 const version = "2026-07-28";
-/** Earlier revisions open with initialize, newest first. Chat apps still connect with them. */
-const earlierVersions = ["2025-11-25", "2025-06-18"] as const;
 const serverInfo = { name: "__SKIN_SLUG__", version: "1.0.0" };
 const capabilities = { tools: {} };
-/** The operator skill in brief, for a chat app that connects without it. */
-const instructions =
-  "Read the relevant dates with get_journal before saving. Pass its journalId and revision to save_entry. Keep an entry's id when correcting or retrying. Confirm a save by reading it back. On a conflict, reread and reconcile.";
 const date = {
   type: "string",
   format: "date",
@@ -66,11 +61,9 @@ function failure(id: Id, code: number, message: string, status = 200) {
   return rpc(id, { error: { code, message } }, status);
 }
 
-/** A challenge tells an agent where to sign in when a tool call needs an account. */
 export async function handleMcp(
   request: Request,
   getJournal: () => Journal,
-  challenge?: string,
 ): Promise<Response> {
   if (request.method !== "POST") {
     return new Response(null, {
@@ -116,12 +109,8 @@ export async function handleMcp(
       });
     case "initialize": {
       const requested = isObject(params) ? params.protocolVersion : undefined;
-      const protocolVersion =
-        earlierVersions.find((earlier) => earlier === requested) ??
-        earlierVersions[0];
-      return rpc(id, {
-        result: { protocolVersion, capabilities, serverInfo, instructions },
-      });
+      const protocolVersion = requested === "2025-11-25" ? requested : version;
+      return rpc(id, { result: { protocolVersion, capabilities, serverInfo } });
     }
     case "ping":
       return rpc(id, { result: {} });
@@ -147,11 +136,8 @@ export async function handleMcp(
           },
         });
       } catch (error) {
-        if (error instanceof JournalError && error.status === 401) {
-          const response = failure(id, -32001, error.message, 401);
-          if (challenge) response.headers.set("WWW-Authenticate", challenge);
-          return response;
-        }
+        if (error instanceof JournalError && error.status === 401)
+          return failure(id, -32001, error.message, 401);
         const status = error instanceof JournalError ? error.status : 503;
         const message =
           error instanceof JournalError
