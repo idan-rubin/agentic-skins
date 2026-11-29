@@ -1,19 +1,105 @@
-# gpt-skins
+# agentic-skins
 
-Build a companion app for ChatGPT. Each generated repository gives the conversation and a private website access to the same saved records. A user can log something in chat, correct it on the website, and ask ChatGPT to read back the correction.
+**Give one chat project its own screen.**
 
-## Reference apps
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/skin-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/skin-light.svg">
+    <img src="docs/assets/skin-light.svg" alt="On the left, a chat app conversation about a trip to Lisbon. On the right, a skin shows the same trip as a map with three editable stops. Both use one account-owned store. The chat reaches it through MCP tools and the skin through a web API.">
+  </picture>
+</p>
 
-| App | What the user does | Source |
+A skin is a small website that sits beside your chat app. You keep talking in the chat. The skin shows what that conversation saved, in the shape the project calls for, and lets you correct it by hand. A trip becomes a map. A food log becomes a daily journal.
+
+A skin augments the chat app. It does not replace it.
+
+This repository is the start of a standard for skins: a starter, a skill that walks your coding agent through the build, and a contract every skin passes. Skins run with ChatGPT today. See [where skins run](#where-skins-run-today).
+
+## Why a skin
+
+Chat apps like ChatGPT and Claude are rich, and a great deal has been invested in them: the model, memory, connectors, voice, files. Nobody should rebuild that. But the app has one look for everything. A trip, a food log and a reading list all arrive as a conversation.
+
+Some projects want another shape. A skin gives one project that shape and nothing more. Think of it as one more tab on the same project. Same account, same records, a different look.
+
+| The chat app keeps | The skin adds |
+| --- | --- |
+| The model and the conversation | One view built for one project |
+| Memory, connectors, voice, files | An editor to correct what was saved |
+| Working out what you meant | Showing what was actually recorded |
+| Your account and sign-in | No accounts of its own. It uses the identity the host verified. |
+
+## Two skins in use
+
+| [Hayiti](https://github.com/idan-rubin/hayiti) | [weightomo](https://github.com/idan-rubin/weightomo) |
+| :---: | :---: |
+| <img src="https://raw.githubusercontent.com/idan-rubin/hayiti/647da72205cff5351880902281887219cacc7738/docs/screenshots/sample-stops.png" width="264" alt="Hayiti on a phone. A map of Tel Aviv with a numbered route, above a list of the day's stops."> | <img src="https://raw.githubusercontent.com/idan-rubin/weightomo/ef47fa3472f5d638783f5883579904842ba15e76/docs/screenshots/journal-populated-fixture.webp" width="249" alt="weightomo on a phone. One day's logged intake, watch burn and estimated deficit, a note from ChatGPT, and recent meals."> |
+| **In chat:** rebuild a trip from photos, receipts and calendar events.<br>**On the skin:** review each day on a map and correct the stops. | **In chat:** log meals and activity.<br>**On the skin:** review daily and weekly trends and correct a meal. |
+
+The screenshots show sample data. Both apps run against the same [executable contract](contract/verify.ts) in this repository’s CI. Their [reference adapters](docs/reference-apps.md) show how each app maps its own record types, storage and tools to that contract.
+
+## The loop
+
+Every skin supports the same round trip. Say it in chat. See it and fix it on the skin. The chat reads the fix.
+
+```mermaid
+%%{init: {"sequence": {"mirrorActors": false}}}%%
+sequenceDiagram
+    autonumber
+    actor You
+    participant Chat as Chat app
+    participant Back as Skin back end
+    participant Site as Skin website
+
+    Note over You,Back: Say it in chat
+    You->>Chat: "Log Dune, 40 pages"
+    Chat->>Back: get_journal, then save_entry
+    Back-->>Chat: saved
+    Chat-->>You: "Saved to your journal"
+
+    Note over You,Site: Fix it on the skin
+    You->>Site: Change the title to "Dune Messiah"
+    Site->>Back: PUT /api/journal
+    Back-->>Site: saved
+
+    Note over You,Back: The chat reads the fix
+    You->>Chat: "What did I read this week?"
+    Chat->>Back: get_journal
+    Back-->>Chat: Dune Messiah, 40 pages
+    Chat-->>You: "Dune Messiah, 40 pages"
+```
+
+The tool and route names are the starter’s. Your skin names its own.
+
+## Thin on both sides
+
+A skin is a thin front end. It gets a thin back end for one reason: so the conversation and the website can share records. The [starter](template/) runs on about 800 lines of TypeScript, HTML and CSS, with no runtime dependencies.
+
+| Part | What it does | In the starter |
 | --- | --- | --- |
-| Hayiti | Reconstruct a trip in chat, review the stops on a daily map, and correct the itinerary. Guests can also keep a draft on their device. | [idan-rubin/hayiti](https://github.com/idan-rubin/hayiti) |
-| weightomo | Log meals and activity in chat, review daily and weekly trends, and correct a meal in a signed-in journal. | [idan-rubin/weightomo](https://github.com/idan-rubin/weightomo) |
+| Front end | One view and one editor. Static pages and a small script. | [`public/`](template/public/), [`src/web/`](template/src/web/) |
+| Back end | MCP tools for the chat and a web API for the website, over one account-owned store. | [`src/server/`](template/src/server/) |
+| Operator skill | Tells the chat app how to read, save and reconcile this skin’s records. | [`skills/`](template/skills/__SKIN_SLUG__/SKILL.md) |
+| Contract test | Runs the shared scenario against the real handlers. | [`test/`](template/test/contract.test.ts) |
 
-Both apps run against the same [executable contract](contract/verify.ts) in this repository’s CI. Their [reference adapters](docs/reference-apps.md) show how each app maps its own record types, storage and tools to that contract.
+Everything else is borrowed. The chat app brings the model and the conversation. The host brings sign-in, verified identity and hosting.
 
-## Create an app
+## The contract
 
-Give your coding agent the [create-skin skill](skills/create-skin/SKILL.md) and one real exchange you want the app to support. For example, “Let me log a reading session in ChatGPT, correct the book title on my phone, and ask chat what I read this week.”
+The [contract](docs/skin-contract.md) is the standard. A skin is whatever passes it. It is written as behavior a user can observe, and as an [executable scenario](contract/verify.ts) with two test accounts.
+
+- A guest gets a useful public page. Private reads are refused on the website and in chat.
+- What the chat saves shows up on the website.
+- A retry with the same ID does not create a second record.
+- A correction on the website is what the chat reads next.
+- An edit based on stale data is rejected, so the client can reread and reconcile.
+- Accounts stay separate, even when a form opened under one account is submitted under another.
+
+Three implementations run this scenario in CI: the starter, Hayiti and weightomo.
+
+## Build a skin
+
+Give your coding agent the [create-skin skill](skills/create-skin/SKILL.md) and one real exchange you want the skin to support. For example, “Let me log a reading session in ChatGPT, correct the book title on my phone, and ask chat what I read this week.”
 
 To try the starter yourself, use Node.js 24.12 or later and run these commands from a checkout of this repository:
 
@@ -27,13 +113,22 @@ npm run dev
 
 Open the local URL printed by the development server. The generated reading journal starts empty and includes a working web editor, MCP tools, a database migration, its own operator skill, and the contract tests. Its README covers local development and binding the app to a new ChatGPT Site. The output directory must be new. To give it its own Git history, run `git init` in that directory before committing it to the destination repository.
 
-## How the pieces fit
+## In this repository
 
-- [Creator skill](skills/create-skin/SKILL.md) guides an agent through generating, adapting and verifying a new app. The operator skill it puts in each app explains how ChatGPT should work with that domain’s data.
-- [TypeScript starter](template/) includes the public home, signed-in journal, web API, MCP endpoint and per-user storage. Adapt the record model and interface to the domain.
-- [Shared contract](docs/skin-contract.md) defines the behavior users can rely on across apps, including account isolation, corrections and retries.
+```mermaid
+flowchart LR
+    skill["Creator skill"] -- "guides your coding agent" --> skin
+    starter["Starter"] -- "copied, then adapted" --> skin
+    contract["Shared contract"] -- "verifies" --> skin["Your skin,<br/>in its own repository"]
+    contract -- "verifies" --> refs["Hayiti and weightomo,<br/>at pinned revisions"]
+```
 
-## Verify the kit
+- [Creator skill](skills/create-skin/SKILL.md) guides an agent through generating, adapting and verifying a new skin. The operator skill it puts in each skin explains how the chat app should work with that domain’s data.
+- [Starter](template/) includes the public home, signed-in journal, web API, MCP endpoint and per-user storage. Adapt the record model and interface to the domain.
+- [Shared contract](docs/skin-contract.md) defines the behavior users can rely on across skins, including account isolation, corrections and retries.
+- [Reference adapters](docs/reference-apps.md) run that contract against pinned revisions of Hayiti and weightomo.
+
+### Verify the kit
 
 ```sh
 npm ci
@@ -42,3 +137,9 @@ npm run check:references
 ```
 
 The first check type-checks the kit, exercises the generator and builds and tests a freshly generated project. The reference check fetches pinned revisions of the two public repositories and exercises their handlers with synthetic accounts and disposable storage. When a shared behavior changes, run all three implementations and record which applications need an update.
+
+## Where skins run today
+
+Skins run with ChatGPT today. They are hosted on [ChatGPT Sites](https://learn.chatgpt.com/docs/sites), which serves the website, signs visitors in with their ChatGPT account, provides the database and exposes the skin’s MCP tools to the conversation. That is what keeps a skin thin. The starter never sees a password or a token, and it never calls a model.
+
+The [executable contract](contract/verify.ts) is not tied to ChatGPT. It checks MCP tools, a website and one verified account behind both. What ties the starter to ChatGPT is small: where the verified identity comes from, where sign-in lives and where it is deployed. The kit ships the ChatGPT version only.
