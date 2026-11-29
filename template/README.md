@@ -48,3 +48,7 @@ Start with one example of a record and a correction your users will make in chat
 | Cross-channel acceptance checks | [Contract adapter](test/contract.test.ts) and the generated `test/contract/verify.ts` scenario |
 
 Preserve ownership and revision checks when changing the record. The originating chat, site, and any other connected sources can each have a separate permission or session.
+
+## GitHub dependency checks
+
+Dependabot checks npm packages and GitHub Actions weekly. Public GitHub repositories run dependency review on pull requests. For a private repository with GitHub Code Security and the dependency graph enabled, set the Actions variable `ENABLE_DEPENDENCY_REVIEW` to `true` to run the same check.
