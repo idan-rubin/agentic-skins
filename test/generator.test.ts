@@ -13,7 +13,7 @@ const factory = fileURLToPath(new URL("../", import.meta.url));
 const script = join(factory, "scripts", "create-skin.ts");
 
 async function workspace(t: TestContext) {
-  const dir = await mkdtemp(join(tmpdir(), "gpt-skins-generator-"));
+  const dir = await mkdtemp(join(tmpdir(), "agentic-skins-generator-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   return dir;
 }
@@ -27,7 +27,7 @@ test("the CLI produces a named standalone starter from another working directory
   assert.match(await read("skills/reading-room/SKILL.md"), /name: "reading-room"\n/);
   assert.match(await read("skills/reading-room/SKILL.md"), /Reading Room/);
   assert.equal(await read("test/contract/verify.ts"), await readFile(join(factory, "contract/verify.ts"), "utf8"));
-  assert.equal(JSON.parse(await read(".gpt-skins.json")).version, JSON.parse(await readFile(join(factory, "package.json"), "utf8")).version);
+  assert.equal(JSON.parse(await read(".agentic-skins.json")).version, JSON.parse(await readFile(join(factory, "package.json"), "utf8")).version);
   const files = await readdir(target);
   assert.ok(!files.includes("node_modules") && !files.includes(".git") && !files.includes(".local") && !files.includes("dist"));
 });
@@ -83,5 +83,5 @@ test("generation preserves binary assets and excludes local installation data", 
   await writeFile(join(fixture, "template/.env"), "PRIVATE=value");
   await run(process.execPath, [join(fixture, "scripts/create-skin.ts"), "demo"], { cwd: dir });
   assert.deepEqual(await readFile(join(dir, "demo/logo.png")), png);
-  assert.deepEqual((await readdir(join(dir, "demo"))).sort(), [".gpt-skins.json", "logo.png", "test"]);
+  assert.deepEqual((await readdir(join(dir, "demo"))).sort(), [".agentic-skins.json", "logo.png", "test"]);
 });

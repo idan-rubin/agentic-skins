@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const create = fileURLToPath(new URL("./create-skin.ts", import.meta.url));
 const npm = process.env.npm_execpath;
 if (!npm) throw new Error("Run this check with npm run check.");
-const scratch = await mkdtemp(join(tmpdir(), "gpt-skins-check-"));
+const scratch = await mkdtemp(join(tmpdir(), "agentic-skins-check-"));
 const output = join(scratch, "reading-journal");
 
 try {

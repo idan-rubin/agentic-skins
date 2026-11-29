@@ -1,6 +1,6 @@
 ---
 name: create-skin
-description: Create a TypeScript companion app from gpt-skins when a user wants ChatGPT and a website to read and edit the same private records. Use for generating a new repository, adapting the starter to a domain, or checking a change against Hayiti and weightomo.
+description: Create a TypeScript companion app from agentic-skins when a user wants ChatGPT and a website to read and edit the same private records. Use for generating a new repository, adapting the starter to a domain, or checking a change against Hayiti and weightomo.
 ---
 
 # Create a ChatGPT companion app
@@ -9,7 +9,7 @@ Start with one exchange in the user's words. For a plant-care app, log watering 
 
 ## Generate the repository
 
-1. Locate the kit checkout. From this skill directory, the repository root is `../..`. If you have only this document, check out [gpt-skins](https://github.com/idan-rubin/gpt-skins) first. Read the [shared contract](../../docs/skin-contract.md) for what each channel must guarantee.
+1. Locate the kit checkout. From this skill directory, the repository root is `../..`. If you have only this document, check out [agentic-skins](https://github.com/idan-rubin/agentic-skins) first. Read the [shared contract](../../docs/skin-contract.md) for what each channel must guarantee.
 2. From the kit root, run `node scripts/create-skin.ts <slug> [destination]`. Use a lowercase, hyphenated name and a new directory. For example, `node scripts/create-skin.ts reading-log ../reading-log` produces an independent project.
 3. Work in the generated project. If the user supplied an existing GitHub repository, clone it separately, generate in a sibling directory, and apply the generated project on a feature branch. Preserve existing files and review overlapping paths. If the user requested a new remote, initialize Git in the output and publish to their chosen owner and visibility.
 
