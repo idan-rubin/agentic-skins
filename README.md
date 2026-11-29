@@ -143,3 +143,7 @@ The first check type-checks the kit, exercises the generator and builds and test
 Skins run with ChatGPT today. They are hosted on [ChatGPT Sites](https://learn.chatgpt.com/docs/sites), which serves the website, signs visitors in with their ChatGPT account, provides the database and exposes the skin’s MCP tools to the conversation. That is what keeps a skin thin. The starter never sees a password or a token, and it never calls a model.
 
 The [executable contract](contract/verify.ts) is not tied to ChatGPT. It checks MCP tools, a website and one verified account behind both. What ties the starter to ChatGPT is small: where the verified identity comes from, where sign-in lives and where it is deployed. The kit ships the ChatGPT version only.
+
+## License
+
+agentic-skins is licensed under [MIT](LICENSE). See [security reporting](SECURITY.md).
