@@ -10,7 +10,7 @@ A skin gives a conversation and a website access to the same account-owned recor
 | Returns with a valid site session | Open the requested journal without asking for sign-in again. Keep saved account records accessible even if a device draft is unreadable. |
 | Asks ChatGPT to save something | Expose named, schema-described MCP tools. Use the host's verified identity and one account-owned store for both the tool and the website. Confirm a save from the server result. |
 | Retries after a lost reply | Reuse a stable record ID or source reference. Read back the record and reconcile any edits before deciding whether another write is needed. |
-| Corrects a record on the website | Make the change visible on the next chat read. An edit based on stale data must surface a conflict so the client can reread and reconcile. |
+| Adds or corrects a record on the website | Make the change visible on the next chat read. An edit based on stale data or opened under another account must surface a conflict so the client can reread and reconcile. |
 | Opens a fresh journal or has a missing measurement | Show a truthful first action or the data actually recorded. Keep unknown values distinct from recorded zeroes and completed logs. |
 
 A chat history import is an explicit operation. The operator skill should say which conversation or source to use, what fields it can support, and what stays unknown. Site sign-in establishes who owns the records.

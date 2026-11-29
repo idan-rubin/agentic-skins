@@ -69,6 +69,7 @@ export async function verifySkin<Snapshot>(app: SkinAdapter<Snapshot>): Promise<
   const stale = await app.editOnWeb("alice", before, "Stale overwrite");
   assert.equal(stale.status, 409, "An outdated edit must be rejected");
   assert.deepEqual(app.recordTexts(await app.readOnWeb("alice")), [corrected]);
+  assert.deepEqual(app.recordTexts(await app.readOnWeb("bob")), [other]);
   assert.deepEqual(await app.readInChat("bob"), [other]);
 
   const guestPage = await (await app.publicPage()).text();
