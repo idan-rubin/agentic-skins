@@ -1,7 +1,7 @@
 {
   "name": "agentic-skins",
   "version": "0.1.0",
-  "description": "Create TypeScript companion apps that share private records with ChatGPT.",
+  "description": "Create TypeScript companion apps that share private records with ChatGPT or Claude.",
   "private": true,
   "type": "module",
   "engines": { "node": ">=24.12.0" },
