@@ -20,7 +20,8 @@ async function workspace(t: TestContext) {
 }
 
 test("ChatGPT and Claude each have a starter", async () => {
-  assert.deepEqual(await providers(), ["chatgpt", "claude"]);
+  const available = await providers();
+  for (const name of ["chatgpt", "claude"]) assert.ok(available.includes(name), name);
 });
 
 for (const provider of await providers()) {
@@ -55,6 +56,15 @@ test("the CLI asks for a provider that has a starter", async t => {
   }
   await assert.rejects(createSkin("books", "another", join(dir, "never-created")), /provider/);
   assert.deepEqual(await readdir(dir), []);
+});
+
+test("reserved skill names are rejected only for Claude", async t => {
+  const dir = await workspace(t);
+  for (const slug of ["claude-journal", "my-anthropic-notes"]) {
+    await assert.rejects(run(process.execPath, [script, slug, "--provider", "claude"], { cwd: dir }), /skill names/);
+  }
+  assert.deepEqual(await readdir(dir), []);
+  await createSkin("claude-journal", "chatgpt", join(dir, "chatgpt"));
 });
 
 test("concurrent generators cannot replace an existing project", async t => {

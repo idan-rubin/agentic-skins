@@ -21,7 +21,7 @@ The check type-checks the code, runs the tests and builds the uploadable skill a
 
 In Claude, open Customize > Skills and upload `dist/__SKIN_SLUG__.zip`. Enable the skill and ask Claude to open your reading journal. Claude publishes the page the first time and gives you its link. For example, ask Claude to save a note about a book, change the note on the page, and ask Claude to read it back. Entries come from explicit saves. Bringing an older conversation into the journal takes a separate import from that conversation.
 
-The page is private to you until you share it. Each person keeps their own journal under their own account. Inside a Team or Enterprise organization, people you share the page with as contributors each get a private journal on it. People outside your organization can read a page you share but cannot save to it, so they publish their own copy.
+The page is private to you until you share it. Each person keeps their own journal under their own account. Inside a Team or Enterprise organization, people you share the page with as contributors each get a private journal on it. People outside your organization who open a public link have read-only access and can publish their own copy.
 
 ## Adapt the domain
 
@@ -40,7 +40,7 @@ Keep the record’s shape the same in the domain file and in the operator skill.
 
 The tests check the record rules, the month view, concurrent corrections, the unavailable state and the packaged skill. They cannot run the round trip through Claude. Check that by hand: save an entry in chat, see it on the page, correct it on the page, and have Claude read it back.
 
-A correction writes only the fields it changes, so edits to different fields combine. Each one also leaves a marker beside its field. If the page and Claude change the same field at the same moment, the field holds the later value, the markers keep both, and the journal offers “Review conflicting edits”. Choose a value and save to resolve the conflict. Claude also pins its writes to the document version it read.
+The browser saves each corrected field with the value it was based on. This keeps a chat update that arrives during a page save. Both the journal and the operator skill read the base record together with its corrections. Edits to different fields combine. When one field has conflicting values, open “Review conflicting edits” and choose which to keep. Chat writes are pinned to the document version Claude read.
 
 ## GitHub dependency checks
 

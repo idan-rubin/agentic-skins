@@ -67,18 +67,17 @@ test("a month shows its own entries, newest first", () => {
   assert.deepEqual(entriesIn(entries, "2026-03"), []);
 });
 
-test("a correction sets its field and leaves the other fields alone", () => {
+test("a page correction changes one effective field and preserves the base", () => {
   const changes = correction(readEntry(dune)!, withNote("40"), changeId(1));
-  assert.deepEqual(changes, { note: "40", [marker("note", 1)]: "40" });
+  assert.deepEqual(changes, { [marker("note", 1)]: { base: "", value: "40" } });
   const record = { ...dune, title: "Dune Messiah", ...changes };
   const entry = readEntry(record)!;
   assert.deepEqual([entry.title, entry.note], ["Dune Messiah", "40"]);
   assert.deepEqual(correction(entry, entry, changeId(2)), {});
   const next = correction(entry, { ...entry, note: "41" }, changeId(2));
   assert.deepEqual(next, {
-    note: "41",
     [marker("note", 1)]: null,
-    [marker("note", 2)]: "41",
+    [marker("note", 2)]: { base: "", value: "41" },
   });
   assert.deepEqual(readEntry({ ...record, ...next })!.state.note.choices, [
     "41",
@@ -91,16 +90,16 @@ test("two edits to one field both survive until the user picks one", () => {
   const second = correction(opened, withNote("41"), changeId(2));
   const record = { ...dune, ...first, ...second };
   const conflicted = readEntry(record)!;
-  assert.deepEqual(conflicted.state.note.choices, ["41", "40"]);
+  assert.deepEqual(conflicted.state.note.choices.toSorted(), ["40", "41"]);
   const resolved = {
     ...record,
     ...correction(conflicted, withNote("41"), changeId(3)),
   };
   assert.deepEqual(readEntry(resolved)!.state.note.choices, ["41"]);
   const late = correction(opened, withNote("43"), changeId(4));
-  assert.deepEqual(readEntry({ ...resolved, ...late })!.state.note.choices, [
-    "43",
+  assert.deepEqual(readEntry({ ...resolved, ...late })!.state.note.choices.toSorted(), [
     "41",
+    "43",
   ]);
 });
 
@@ -110,8 +109,8 @@ test("clearing a note is a correction like any other", () => {
   const cleared = correction(opened, dune, changeId(2));
   const late = correction(opened, withNote("41"), changeId(3));
   assert.deepEqual(
-    readEntry({ ...dune, ...first, ...cleared, ...late })!.state.note.choices,
-    ["41", ""],
+    readEntry({ ...dune, ...first, ...cleared, ...late })!.state.note.choices.toSorted(),
+    ["", "41"],
   );
 });
 
@@ -130,11 +129,47 @@ test("a plain write replaces earlier corrections, and only valid markers count",
   assert.deepEqual(
     fields.map((field) => entry.state[field]),
     [
-      { keys: [], choices: ["Dune"] },
-      { keys: [], choices: ["2026-01-18"] },
-      { keys: [marker("note", 1), marker("note", 7)], choices: ["42"] },
+      { base: dune.title, keys: [], choices: ["Dune"] },
+      { base: dune.date, keys: [], choices: ["2026-01-18"] },
+      { base: "42", keys: [marker("note", 1), marker("note", 7)], choices: ["42"] },
     ],
   );
+});
+
+test("page and chat corrections preserve both values in either arrival order", () => {
+  const page = correction(readEntry(dune)!, withNote("page"), changeId(1));
+  for (const chat of [{ note: "chat" }, { note: "chat", [marker("note", 2)]: "chat" }]) {
+    for (const raw of [{ ...dune, ...chat, ...page }, { ...dune, ...page, ...chat }]) {
+      const entry = readEntry(raw)!;
+      assert.deepEqual(entry.state.note.choices.toSorted(), ["chat", "page"]);
+      const resolved = correction(entry, withNote("page"), changeId(3));
+      assert.deepEqual(readEntry({ ...raw, ...resolved })!.state.note.choices, ["page"]);
+    }
+  }
+});
+
+test("a conflicted date appears once in each matching month in displayed date order", () => {
+  const moved = correction(readEntry(dune)!, { ...dune, date: "2026-01-02" }, changeId(1));
+  const entries = new Map([
+    ["conflict", readEntry({ ...dune, ...moved, date: "2026-02-01" })!],
+    ["later", readEntry({ ...dune, date: "2026-01-31" })!],
+  ]);
+  const month = (value: string) => entriesIn(entries, value, entry => entry.state.date.choices)
+    .map(([id, , date]) => [id, date]);
+  assert.deepEqual(month("2026-01"), [["later", "2026-01-31"], ["conflict", "2026-01-02"]]);
+  assert.deepEqual(month("2026-02"), [["conflict", "2026-02-01"]]);
+});
+
+test("retired markers are skipped without enumerating the record for each marker", () => {
+  const raw: Record<string, unknown> = { ...dune };
+  for (let n = 0; n < 2000; n++) raw[marker("note", n)] = null;
+  raw[marker("note", 2000)] = { base: "", value: "latest" };
+  let enumerations = 0;
+  const entry = readEntry(new Proxy(raw, {
+    ownKeys(target) { enumerations++; return Reflect.ownKeys(target); },
+  }))!;
+  assert.deepEqual(entry.state.note.choices, ["latest"]);
+  assert.ok(enumerations < 10);
 });
 
 test("the page accepts the entry and the correction the operator skill teaches", () => {
@@ -199,7 +234,7 @@ test("a listener error clears the editor and blocks late snapshots and save ackn
     use: async (name: string) =>
       name === "db"
         ? { doc: () => ({ collection: () => journal }) }
-        : { id: async () => "reader" },
+        : { id: async () => "reader", can: async () => true },
   };
   runInNewContext(document.querySelector("script")!.textContent, {
     document,

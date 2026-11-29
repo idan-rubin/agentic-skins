@@ -1,8 +1,9 @@
-import { isEntry, type ReadingEntry } from "./entry.ts";
+import { isEntry, isField, isObject, type ReadingEntry } from "./entry.ts";
 
 export const fields = ["title", "date", "note"] as const;
 type Field = (typeof fields)[number];
-type FieldState = { keys: string[]; choices: string[] };
+type PageEdit = { base: string; value: string };
+type FieldState = { base: string; keys: string[]; choices: string[] };
 export interface JournalEntry extends ReadingEntry {
   state: Record<Field, FieldState>;
 }
@@ -10,49 +11,49 @@ export interface JournalEntry extends ReadingEntry {
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const markerPrefix = (field: Field) => "edit_" + field + "_";
 
-/**
- * The three fields hold the latest saved value. Each correction also leaves a
- * marker field, so two writers who change one field at the same moment both
- * leave a trace.
- */
-export function readEntry(raw: unknown): JournalEntry | undefined {
-  if (!isEntry(raw)) return undefined;
-  const stored: Record<string, unknown> = { ...raw };
-  const state = {} as Record<Field, FieldState>;
-  for (const field of fields) {
-    const prefix = markerPrefix(field);
-    const keys = Object.keys(stored).filter(
-      (key) =>
-        key.startsWith(prefix) &&
-        uuid.test(key.slice(prefix.length)) &&
-        isEntry({ ...raw, [field]: stored[key] }),
-    );
-    const values = new Set(keys.map((key) => stored[key] as string));
-    state[field] = {
-      keys,
-      choices:
-        values.size > 1 ? [...new Set([raw[field], ...values])] : [raw[field]],
-    };
+function readField(field: Field, base: string, properties: [string, unknown][]): FieldState {
+  const prefix = markerPrefix(field);
+  const keys: string[] = [];
+  const chat = new Set<string>();
+  const page = new Set<string>();
+  let baseChanged = false;
+  for (const [key, edit] of properties) {
+    if (edit === null || !key.startsWith(prefix) || !uuid.test(key.slice(prefix.length))) continue;
+    if (isField(field, edit)) {
+      chat.add(edit);
+    } else if (isObject(edit) && isField(field, edit.base) && isField(field, edit.value)) {
+      page.add(edit.value);
+      if (edit.base !== base) baseChanged = true;
+    } else {
+      continue;
+    }
+    keys.push(key);
   }
-  return { date: raw.date, title: raw.title, note: raw.note, state };
+  const choices = new Set<string>();
+  if (!page.size || baseChanged || chat.size) choices.add(base);
+  if (chat.size > 1 || page.size) for (const value of chat) choices.add(value);
+  for (const value of page) choices.add(value);
+  return { base, keys, choices: [...choices] };
 }
 
-/**
- * One atomic update. A writer retires only the markers it saw, so an edit it
- * never saw still shows as a conflict.
- */
-export function correction(
-  opened: JournalEntry,
-  values: ReadingEntry,
-  id: string,
-): Record<string, string | null> {
-  const update: Record<string, string | null> = {};
+export function readEntry(raw: unknown): JournalEntry | undefined {
+  if (!isEntry(raw)) return undefined;
+  const properties = Object.entries(raw);
+  const state = {
+    title: readField("title", raw.title, properties),
+    date: readField("date", raw.date, properties),
+    note: readField("note", raw.note, properties),
+  };
+  return { title: state.title.choices[0]!, date: state.date.choices[0]!, note: state.note.choices[0]!, state };
+}
+
+export function correction(opened: JournalEntry, values: ReadingEntry, id: string): Record<string, PageEdit | null> {
+  const update: Record<string, PageEdit | null> = {};
   for (const field of fields) {
-    const { keys, choices } = opened.state[field];
+    const { base, keys, choices } = opened.state[field];
     if (opened[field] === values[field] && choices.length === 1) continue;
-    update[field] = values[field];
     for (const key of keys) update[key] = null;
-    update[markerPrefix(field) + id] = values[field];
+    update[markerPrefix(field) + id] = { base, value: values[field] };
   }
   return update;
 }

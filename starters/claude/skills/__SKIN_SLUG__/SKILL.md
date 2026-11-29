@@ -23,9 +23,11 @@ Each entry is one document in the collection `data/users/me/journal/entries` of 
 
 ### Corrections
 
-The three fields always hold the latest saved value. Use them for every lookup, date filter and summary.
+Read each base field together with its live `edit_<field>_<uuid>` markers. Ignore null markers and malformed marker names or values. Each value and base must satisfy that field’s entry rules. A chat marker is a string saved alongside the base field. A page marker is an object such as `{"base":"40 pages","value":"42 pages"}`. The page saves the base value it saw so a simultaneous chat edit survives.
 
-Each correction also leaves a marker on the same document: a field named `edit_<field>_<uuid>` that holds the corrected value. A null marker has been replaced. Markers keep both sides when the page and chat correct one field at the same moment. If a field has two or more non-null markers with different values, show those values and ask which to keep before treating one as final.
+- With only chat markers, use the base field. If two chat markers have different values, include the base field and those values as choices.
+- With any page markers, use their distinct `value`s. Also include the base field if any marker’s `base` differs from it or a chat marker is live. Include live chat marker values too.
+- One distinct choice is the effective field value. If several remain, show the choices and ask which to keep. For a date range, include the entry once if any date choice falls in range. Flag the unresolved date before counting it or summarizing it as final.
 
 A correction that changes the note to “42 pages” is this update:
 
@@ -40,4 +42,4 @@ A correction that changes the note to “42 pages” is this update:
 3. For a correction, select the existing entry and reuse its ID. If several entries match, ask which one the user means.
 4. Correct an existing entry with one field update pinned to the document version you read. For each field you change, set the field to the agreed value, set every non-null marker you saw for that field to null, and add a marker with a fresh UUID that holds the same value. Leave every other field as it is. Reuse the marker's name on retry. If the write is refused, reread and reconcile.
 5. After a successful write, read the entry and verify its contents before confirming the save. If a reply is lost, reread before retrying. A matching entry or your marker means the write landed. If your marker is null, a later edit replaced it. Report the current value before deciding whether another change is needed.
-6. For summaries, read the entries and describe what the journal actually contains. Bring prior conversation history into the journal only when the user requests that transfer.
+6. Use the effective fields above for every lookup and summary. Bring prior conversation history into the journal only when the user requests that transfer.

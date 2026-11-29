@@ -20,6 +20,9 @@ export async function createSkin(slug: string, provider: string, destination = s
   if (slug.length > 63 || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(slug)) {
     throw new Error("Use a slug of up to 63 lowercase letters, digits and single hyphens, starting with a letter.");
   }
+  if (provider === "claude" && /claude|anthropic/.test(slug)) {
+    throw new Error('Claude skill names cannot contain "claude" or "anthropic". Choose a different slug.');
+  }
   const available = await providers();
   if (!available.includes(provider)) throw new Error(`Choose a provider: ${available.join(", ")}.`);
 
