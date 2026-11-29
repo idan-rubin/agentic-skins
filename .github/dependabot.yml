@@ -3,12 +3,14 @@ updates:
   - package-ecosystem: npm
     directories:
       - "/"
-      - "/template"
+      - "/starters/chatgpt"
+      - "/starters/claude"
     schedule:
       interval: weekly
   - package-ecosystem: github-actions
     directories:
       - "/"
-      - "/template/.github/workflows"
+      - "/starters/chatgpt/.github/workflows"
+      - "/starters/claude/.github/workflows"
     schedule:
       interval: weekly

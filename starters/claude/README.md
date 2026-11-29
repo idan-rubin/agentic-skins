@@ -1,0 +1,47 @@
+# __SKIN_NAME__
+
+__SKIN_NAME__ is a companion to your reading conversation in Claude. Ask Claude to save a book and a thought. Open the journal page to browse by month or correct an entry. Claude and the page read and write the same signed-in person’s records.
+
+## How it runs
+
+The journal is a Claude artifact: one page that Claude hosts. Claude signs the viewer in and gives the page a database, so there is no server to deploy and no sign-in to build. Claude reads and writes that database from the conversation, and the page shows each change as it lands.
+
+## Build and check
+
+Use Node.js 24.12 or newer.
+
+```sh
+npm ci
+npm run check
+```
+
+The check type-checks the code, runs the tests and builds `dist/__SKIN_SLUG__/`. That folder is the whole skin. `journal.html` is the page. `SKILL.md` tells Claude how to publish the page and how to read, save and correct entries.
+
+## Use it in Claude
+
+Add `dist/__SKIN_SLUG__/` to Claude as a skill, then ask Claude to open your reading journal. Claude publishes the page the first time and gives you its link. For example, ask Claude to save a note about a book, change the note on the page, and ask Claude to read it back. Entries come from explicit saves. Bringing an older conversation into the journal takes a separate import from that conversation.
+
+The page is private to you until you share it. Each person keeps their own journal under their own account. Inside a Team or Enterprise organization, people you share the page with as contributors each get a private journal on it. People outside your organization can read a page you share but cannot save to it, so they publish their own copy.
+
+## Adapt the domain
+
+Start with one example of a record and a correction your users will make in chat. The reading example uses a stable ID, calendar date, title and optional note.
+
+| Change | Files |
+| --- | --- |
+| Record fields and validation | [Domain](src/domain/entry.ts) |
+| What Claude reads and writes | [Operator skill](skills/__SKIN_SLUG__/SKILL.md) |
+| Page, copy and editor | [Page and styles](public/journal.html), [browser app](src/web/journal.ts) |
+| Checks | [Tests](test/journal.test.ts) |
+
+Keep the record’s shape the same in the domain file and in the operator skill. A test reads the skill’s example entry and fails if the page would not accept it.
+
+## What the tests cover
+
+The tests check the record rules, the month view, the rule that holds back an edit when the saved entry changed underneath it, and the built page. They cannot run the round trip through Claude. Check that by hand: save an entry in chat, see it on the page, correct it on the page, and have Claude read it back.
+
+Claude’s writes are pinned to the version it read, so a stale write from chat is refused. The page’s own writes are not pinned. It compares the entry with the one the editor opened and asks before saving over a change.
+
+## GitHub dependency checks
+
+Dependabot checks npm packages and GitHub Actions weekly. Public GitHub repositories run dependency review on pull requests. For a private repository with GitHub Code Security and the dependency graph enabled, set the Actions variable `ENABLE_DEPENDENCY_REVIEW` to `true` to run the same check.
