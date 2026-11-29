@@ -33,7 +33,7 @@ Some projects want another shape. A skin gives one project that shape and nothin
 
 | [Hayiti](https://github.com/idan-rubin/hayiti) | [weightomo](https://github.com/idan-rubin/weightomo) |
 | :---: | :---: |
-| <img src="https://raw.githubusercontent.com/idan-rubin/hayiti/647da72205cff5351880902281887219cacc7738/docs/screenshots/sample-stops.png" width="264" alt="Hayiti on a phone. A map of Tel Aviv with a numbered route, above a list of the day's stops."> | <img src="https://raw.githubusercontent.com/idan-rubin/weightomo/ef47fa3472f5d638783f5883579904842ba15e76/docs/screenshots/journal-populated-fixture.webp" width="249" alt="weightomo on a phone. One day's logged intake, watch burn and estimated deficit, a note from ChatGPT, and recent meals."> |
+| <img src="docs/assets/hayiti.png" width="264" alt="Hayiti on a phone. A map of Tel Aviv with a numbered route, above a list of the day's stops."> | <img src="docs/assets/weightomo.webp" width="249" alt="weightomo on a phone. One day's logged intake, watch burn and estimated deficit, a note from ChatGPT, and recent meals."> |
 | **In chat:** rebuild a trip from photos, receipts and calendar events.<br>**On the skin:** review each day on a map and correct the stops. | **In chat:** log meals and activity.<br>**On the skin:** review daily and weekly trends and correct a meal. |
 
 The screenshots show sample data. Both apps run against the same [executable contract](contract/verify.ts) in this repository’s CI. Their [reference adapters](docs/reference-apps.md) show how each app maps its own record types, storage and tools to that contract.
