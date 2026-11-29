@@ -21,4 +21,4 @@ node --test references/references.test.ts
 
 The first command fetches the exact public revisions in [references/pins.ts](../references/pins.ts) into an ignored cache. It reuses clean matching checkouts. The tests use the applications' actual web and MCP handlers with fictional identities, in-memory SQLite for weightomo, and Hayiti's disposable R2 test double. They run entirely on your machine after checkout. Live sign-in, chat app connection and device interactions are separate [hosted checks](skin-contract.md#check-the-hosted-experience).
 
-To upgrade a reference, change its pinned revision, update the revision links here, run the shared scenario and review the corresponding app's own tests. State which behavior changed and whether the other skin needs an update.
+To upgrade a reference, change its pinned revision, update the revision links here, run the shared scenario and review the corresponding app's own tests. State which behavior changed and whether the other skin needs an update. The README shows a copy of each app's screenshot from `docs/assets/`. Replace the copy when the app's interface changes.

@@ -75,7 +75,7 @@ export async function createSkin(slug: string, destination = slug): Promise<stri
     createdDirectories.push(contractDirectory);
     await write(join(contractDirectory, "verify.ts"), await readFile(join(factory, "contract", "verify.ts")));
     const { version } = JSON.parse(await readFile(join(factory, "package.json"), "utf8")) as { version: string };
-    await write(join(resolvedTarget, ".gpt-skins.json"), JSON.stringify({ generator: "gpt-skins", version }, null, 2) + "\n");
+    await write(join(resolvedTarget, ".agentic-skins.json"), JSON.stringify({ generator: "agentic-skins", version }, null, 2) + "\n");
     return resolvedTarget;
   } catch (error) {
     // Leave unrelated files alone if another process wrote into the new directory.
