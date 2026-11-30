@@ -21,8 +21,10 @@ Write the operating instructions in `skills/<slug>/SKILL.md` in the child reposi
 
 Use both [reference apps](../../docs/reference-apps.md) when choosing a design. [Hayiti](https://github.com/idan-rubin/hayiti) combines saved trips with device-local guest drafts. [weightomo](https://github.com/idan-rubin/weightomo) opens a private journal and distinguishes missing readings from measured zero. Choose the account and first-entry experience that fits the new domain. Keep personal records out of source and screenshots.
 
+Keep the page responsive as you reshape it. The starter is one column on a phone. From 60rem wide it puts the title and controls beside the records, and the records flow into as many columns as fit. Put new views and navigation in that side column, and give a wide window something to do with its width. A phone column centered on a desktop screen is unfinished.
+
 ## Verify and deliver
 
-- In the generated app, run `npm ci` and `npm run check`. Exercise the first exchange with a synthetic account through the chat side and the web interface. Reopen the site in the same session and check that the correction persists. Check that a second account sees its own records. Inspect the signed-out and first-entry states at phone width.
+- In the generated app, run `npm ci` and `npm run check`. Exercise the first exchange with a synthetic account through the chat side and the web interface. Reopen the site in the same session and check that the correction persists. Check that a second account sees its own records. Inspect the signed-out, first-entry and populated states at phone width and in a wide desktop window.
 - When changing the kit or its shared contract, run `npm run check` and `npm run check:references` from the kit root. Record which of the two reference apps is affected and why.
 - A PR delivers code for review. For a requested ChatGPT deployment, bind a fresh Sites identity and D1 database to the generated app, apply its migrations, and enable MCP. Connect the published app in ChatGPT and repeat the exchange against the live website under the same account. For a Claude skin, upload the built `dist/<slug>.zip` in Claude's skill settings, have Claude publish the page, and repeat the exchange against the live page. Report the PR, live URL and checks actually completed.

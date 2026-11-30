@@ -31,4 +31,4 @@ The [reference adapters](../references/) run exactly this scenario against [Hayi
 
 ## Check the hosted experience
 
-The executable scenario verifies handlers and storage. On a real installation, open the site signed out, sign in, and revisit the journal with the same session. For a Claude skin, open the artifact page signed in. Save a record through the connected app, open it on the website, edit it, and have chat read it back. On a phone, check the first action, account menu, and a partially populated view. Keep public PR screenshots and examples synthetic.
+The executable scenario verifies handlers and storage. On a real installation, open the site signed out, sign in, and revisit the journal with the same session. For a Claude skin, open the artifact page signed in. Save a record through the connected app, open it on the website, edit it, and have chat read it back. On a phone, check the first action, account menu, and a partially populated view. Check the same states in a wide desktop window, where the skin should use the width. Keep public PR screenshots and examples synthetic.
