@@ -5,7 +5,7 @@ description: Create a TypeScript companion app from agentic-skins when a user wa
 
 # Create a companion app for a chat
 
-Start with one exchange in the user's words. For a plant-care app, log watering the basil in chat, correct its date on the website, then ask the chat when the basil was last watered. Use the user's equivalent exchange as the first acceptance test.
+Start with one exchange in the user's words. For a plant-care app, log watering the basil in chat, correct its date on the website, then ask the chat when the basil was last watered. Use the user's equivalent exchange as the first acceptance test. If they want to continue talking inside the skin, identify the original provider thread and the view the agent should know about. Read the [conversation continuity contract](../../docs/conversation-continuity.md). Verify which surfaces can read earlier turns and send the next one before selecting an integration or promising the feature. A saved record confirms a record write only.
 
 ## Generate the repository
 
