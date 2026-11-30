@@ -14,20 +14,24 @@
     <a class="plain" id="sign-out" href="/signout-with-chatgpt?return_to=%2F" target="_top" hidden>Sign out</a>
   </div></header>
   <main class="frame journal">
-    <h1>My journal</h1>
-    <div class="toolbar" id="toolbar" hidden>
-      <div class="period">
-        <button id="previous" type="button" aria-label="Previous month">‹</button>
-        <input id="period" type="month" aria-label="Journal month" min="1000-01" max="9999-12" required>
-        <button id="next" type="button" aria-label="Next month">›</button>
+    <div class="lead">
+      <h1>My journal</h1>
+      <div class="toolbar" id="toolbar" hidden>
+        <div class="period">
+          <button id="previous" type="button" aria-label="Previous month">‹</button>
+          <input id="period" type="month" aria-label="Journal month" min="1000-01" max="9999-12" required>
+          <button id="next" type="button" aria-label="Next month">›</button>
+        </div>
+        <button type="button" class="primary" id="new" disabled>Add entry</button>
       </div>
-      <button type="button" class="primary" id="new" disabled>Add entry</button>
     </div>
-    <p class="status" id="status" role="status">Loading journal…</p>
-    <button type="button" id="retry" hidden>Try again</button>
-    <a class="button primary" id="sign-in" href="/signin-with-chatgpt?return_to=%2Fjournal" target="_top" hidden>Sign in with ChatGPT</a>
-    <section id="empty" class="empty" hidden><h2>No entries this month</h2><p>Add a book here or ask ChatGPT to save a reading note.</p></section>
-    <ul id="entries" class="entries" aria-label="Reading entries"></ul>
+    <div class="log">
+      <p class="status" id="status" role="status">Loading journal…</p>
+      <button type="button" id="retry" hidden>Try again</button>
+      <a class="button primary" id="sign-in" href="/signin-with-chatgpt?return_to=%2Fjournal" target="_top" hidden>Sign in with ChatGPT</a>
+      <section id="empty" class="empty" hidden><h2>No entries this month</h2><p>Add a book here or ask ChatGPT to save a reading note.</p></section>
+      <ul id="entries" class="entries" aria-label="Reading entries"></ul>
+    </div>
   </main>
   <dialog id="editor" aria-labelledby="editor-title">
     <form id="entry-form">

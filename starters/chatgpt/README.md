@@ -47,6 +47,8 @@ Start with one example of a record and a correction your users will make in chat
 | Website, copy and editor | [Pages and styles](public/), [browser app](src/web/journal.ts) |
 | Cross-channel acceptance checks | [Contract adapter](test/contract.test.ts) and the generated `test/contract/verify.ts` scenario |
 
+The pages fit the window. On a phone they are one column. From 60rem wide the journal puts its title and controls beside the entries, the entries flow into as many columns as fit, and the homepage sets its heading beside its invitation. Those rules are the last block of [the stylesheet](public/styles.css). Keep both sizes working as you add views.
+
 Preserve ownership and revision checks when changing the record. The originating chat, site, and any other connected sources can each have a separate permission or session.
 
 ## GitHub dependency checks

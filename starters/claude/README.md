@@ -34,6 +34,8 @@ Start with one example of a record and a correction your users will make in chat
 | Page, copy and editor | [Page and styles](public/journal.html), [browser app](src/web/journal.ts) |
 | Checks | [Tests](test/journal.test.ts) |
 
+The page fits the window. In a narrow panel or on a phone it is one column. From 60rem wide it puts the title and controls beside the entries, and the entries flow into as many columns as fit. Those rules are the last block of the page’s styles. Keep both sizes working as you add views.
+
 Keep the record’s shape the same in the domain file and in the operator skill. A test reads the skill’s example entry and fails if the page would not accept it.
 
 ## What the tests cover

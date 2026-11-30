@@ -123,7 +123,7 @@ flowchart LR
 ```
 
 - [Creator skill](skills/create-skin/SKILL.md) guides an agent through generating, adapting and verifying a new skin. The operator skill it puts in each skin explains how the chat app should work with that domain’s data.
-- [Starters](starters/) hold one starting point for each provider. The ChatGPT starter includes the public home, signed-in journal, web API, MCP endpoint and per-user storage. The Claude starter is one artifact page and the skill that publishes it. Adapt the record model and interface to the domain.
+- [Starters](starters/) hold one starting point for each provider. The ChatGPT starter includes the public home, signed-in journal, web API, MCP endpoint and per-user storage. The Claude starter is one artifact page and the skill that publishes it. Both are one column on a phone and put the controls beside the records in a wide window. Adapt the record model and interface to the domain.
 - [Shared contract](docs/skin-contract.md) defines the behavior users can rely on across skins, including account isolation, corrections and retries.
 - [Reference adapters](docs/reference-apps.md) run that contract against pinned revisions of Hayiti and weightomo.
 
