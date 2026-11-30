@@ -10,9 +10,9 @@
   </picture>
 </p>
 
-A skin is a small website that sits beside your chat app. You keep talking in the chat. The skin shows what that conversation saved, in the shape the project calls for, and lets you correct it by hand. A trip becomes a map. A food log becomes a daily journal.
+A skin gives one project a visual workspace alongside its conversation. In Hayiti you can look at a route while discussing a stop. In weightomo you can talk through a choice before a meal, then look back at the journal or statistics when they help.
 
-A skin augments the chat app. It does not replace it.
+The goal is to open either the project chat or its skin, see the same earlier messages and continue the same conversation. The current starters and reference apps share saved records. The [conversation continuity contract](docs/conversation-continuity.md) describes the cross-surface experience, how to verify it and the current ChatGPT integration boundary.
 
 This repository is the start of a standard for skins: a starter for each chat app, a skill that walks your coding agent through the build, and a contract every skin passes. ChatGPT and Claude are the first two [providers](#providers).
 
@@ -20,7 +20,7 @@ This repository is the start of a standard for skins: a starter for each chat ap
 
 Chat apps like ChatGPT and Claude are rich, and a great deal has been invested in them: the model, memory, connectors, voice, files. Nobody should rebuild that. But the app has one look for everything. A trip, a food log and a reading list all arrive as a conversation.
 
-Some projects want another shape. A skin gives one project that shape and nothing more. Think of it as one more tab on the same project. Same account, same records, a different look.
+Some projects want another shape. A skin gives the project that shape. Its selected date, map stop or journal view can also give meaning to the next question the user asks.
 
 | The chat app keeps | The skin adds |
 | --- | --- |
@@ -38,9 +38,9 @@ Some projects want another shape. A skin gives one project that shape and nothin
 
 The screenshots show sample data. Both apps run against the same [executable contract](contract/verify.ts) in this repository’s CI. Their [reference adapters](docs/reference-apps.md) show how each app maps its own record types, storage and tools to that contract.
 
-## The loop
+## The record round trip
 
-Every skin supports the same round trip. Say it in chat. See it and fix it on the skin. The chat reads the fix.
+The current implementations support this round trip. Say it in chat. See it and fix it on the skin. The chat reads the fix.
 
 ```mermaid
 %%{init: {"sequence": {"mirrorActors": false}}}%%
@@ -86,7 +86,7 @@ Everything else is borrowed. The chat app brings the model and the conversation.
 
 ## The contract
 
-The [contract](docs/skin-contract.md) is the standard. A skin is whatever passes it. It is written as behavior a user can observe, and as an [executable scenario](contract/verify.ts) with two test accounts.
+The [record contract](docs/skin-contract.md) covers the following behavior. Its [executable scenario](contract/verify.ts) uses two test accounts. Continuing a native conversation from both surfaces has its own [acceptance scenario](contract/conversation.ts).
 
 - A guest gets a useful public page. Private reads are refused on the website and in chat.
 - What the chat saves shows up on the website.
