@@ -9,6 +9,7 @@ import { chatTools, request, type Dispatch } from "./http.ts";
 interface Snapshot {
   trips: Trip[];
   rev: string;
+  journalId: string;
   schemaVersion: number;
 }
 
