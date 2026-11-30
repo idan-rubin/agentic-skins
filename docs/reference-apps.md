@@ -10,6 +10,10 @@
 | What our adapter checks | Chat creates a stop using a stable reference. A web edit renames it, and `get_day` returns the correction. [Adapter](../references/hayiti.ts) | Chat writes a note using a stable ID. The adapter corrects it through the web API, and `get_journal` returns the correction. [Adapter](../references/weightomo.ts) |
 | Additional coverage in the app | Guest draft recovery, trip sharing, account switching and route editing. [Hosted browser suite](https://github.com/idan-rubin/hayiti/blob/a09a5981be35c7df0c271ba30b93ff71fc7c4a02/test/browser/hosted.test.ts) | Conflicting corrections, captured Watch metrics and web/chat round trips. [Journal acceptance test](https://github.com/idan-rubin/weightomo/blob/9c183bfd5679799c2e88eb6c75a0f221530ad7b9/test/journal-contract.test.ts) |
 
+## Conversation support
+
+Both pinned adapters test account-owned records. Neither exercises a native conversation transcript. Hayiti and weightomo share the [same conversation requirement](conversation-continuity.md), with a map selection in one and a journal context in the other. Standalone two-way conversation continuity remains unverified for both.
+
 ## Run the references
 
 Run these commands from the repository root with Node 24.12+ and Git.

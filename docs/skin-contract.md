@@ -2,6 +2,8 @@
 
 A skin gives a conversation and a website access to the same account-owned records. The chat app interprets the request and saves through the skin. The website lets the user inspect and correct what was saved. A new app chooses its own records, units, visual design and storage.
 
+The record round trip below is available in the reference apps. [Conversation continuity](conversation-continuity.md) defines the additional behavior needed to see and continue one native thread from either surface.
+
 ## Observable behavior
 
 | When someone… | The skin must… |
