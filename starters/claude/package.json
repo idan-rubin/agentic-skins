@@ -11,7 +11,7 @@
     "check": "npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "esbuild": "0.28.2",
     "fflate": "0.8.4",
     "happy-dom": "21.0.4",
