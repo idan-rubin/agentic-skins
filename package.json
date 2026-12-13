@@ -13,7 +13,7 @@
     "check:references": "node references/checkout.ts && tsc -p references/tsconfig.json && node --test references/references.test.ts"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "typescript": "7.0.2"
   }
 }
