@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { openDatabase } from "../scripts/sqlite.ts";
 import type { JournalSnapshot } from "../src/domain/entry.ts";
 import { createWorker } from "../src/server/worker.ts";
+import { pages } from "../src/web/page.ts";
 import { verifySkin, type TestUser } from "./contract/verify.ts";
 
 const origin = "https://reading-test.example.chatgpt.site";
@@ -14,12 +14,7 @@ const query = api + "?" + new URLSearchParams(range);
 
 function fixture() {
   const DB = openDatabase();
-  const page = (name: string) =>
-    readFileSync(new URL("../public/" + name, import.meta.url), "utf8");
-  const worker = createWorker({
-    "/home.html": ["text/html", page("home.html")],
-    "/journal.html": ["text/html", page("journal.html")],
-  });
+  const worker = createWorker(pages);
   function request(
     user: TestUser | null,
     path: string,
@@ -94,9 +89,15 @@ test("the website and ChatGPT implement the shared skin contract", async (t) => 
     readTool: "get_journal",
     writeTool: "save_entry",
     createInChat: async (user, text) => {
-      await toolResult(
-        await call(user, "save_entry", update(await read(user), text)),
-      );
+      const args = update(await read(user), text);
+      await toolResult(await call(user, "save_entry", args));
+      return async () => {
+        const response = await call(user, "save_entry", args);
+        assert.equal(response.status, 200);
+        const { result } = await response.json();
+        assert.equal(result.isError, true);
+        assert.equal(result.structuredContent.status, 409);
+      };
     },
     readInChat: async (user) =>
       (await read(user)).entries.map((entry) => entry.title),
@@ -105,6 +106,33 @@ test("the website and ChatGPT implement the shared skin contract", async (t) => 
     editOnWeb: (user, snapshot, text) =>
       request(user, api, "PUT", update(snapshot, text)),
   });
+});
+
+test("a moved entry survives a delayed retry and leaves its old date", async (t) => {
+  const { request, call, close } = fixture();
+  t.after(close);
+  const read = async (day: string) =>
+    toolResult<JournalSnapshot>(
+      await call("alice", "get_journal", { from: day, to: day }),
+    );
+  const nextDate = "2026-01-19";
+  const original = update(await read(date), "A movable entry");
+  await toolResult(await call("alice", "save_entry", original));
+
+  const snapshot: JournalSnapshot = await (await request("alice", query)).json();
+  const moved = { ...snapshot.entries[0]!, date: nextDate };
+  const correction = await request("alice", api, "PUT", {
+    journalId: snapshot.journalId,
+    revision: snapshot.revision,
+    entry: moved,
+  });
+  assert.ok(correction.ok);
+  assert.deepEqual((await read(date)).entries, []);
+
+  const retry = await (await call("alice", "save_entry", original)).json();
+  assert.equal(retry.result.structuredContent.status, 409);
+  assert.deepEqual((await read(date)).entries, []);
+  assert.deepEqual((await read(nextDate)).entries, [moved]);
 });
 
 test("guest and returning visitors reach the correct page", async (t) => {

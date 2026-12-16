@@ -29,6 +29,10 @@ Supply a `SkinAdapter` for the new domain. Pass real HTTP requests to the produc
 
 The [reference adapters](../references/) run exactly this scenario against [Hayiti and weightomo](reference-apps.md). A generated ChatGPT skin receives its own copy. A Claude skin has no handlers to drive: Claude's artifact database is its back end. Its tests cover the record rules, concurrent corrections and the packaged skill, and its round trip is a hosted check. When a shared behavior evolves, update the scenario, run it against the starter and both references, and identify any peer that needs a follow-up.
 
+### Delayed chat retries
+
+If the first chat save succeeds but its reply is lost, a retry can arrive after the user corrects the record on the website. Return a replay function from `createInChat` to test that case. Capture the original arguments before the first call and reuse them unchanged. The adapter checks the expected outcome for its storage model. Hayiti skips an existing source reference, while weightomo and the ChatGPT starter reject a stale revision. The scenario checks that both surfaces still show just the corrected record.
+
 ## Check the hosted experience
 
 The executable scenario verifies handlers and storage. On a real installation, open the site signed out, sign in, and revisit the journal with the same session. For a Claude skin, open the artifact page signed in. Save a record through the connected app, open it on the website, edit it, and have chat read it back. On a phone, check the first action, account menu, and a partially populated view. Check the same states in a wide desktop window, where the skin should use the width. Keep public PR screenshots and examples synthetic.

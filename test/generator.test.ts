@@ -44,6 +44,22 @@ for (const provider of await providers()) {
     for (const entry of await readdir(target, { recursive: true, withFileTypes: true })) {
       if (entry.isFile()) assert.doesNotMatch(await readFile(join(entry.parentPath, entry.name), "utf8"), /__SKIN_[A-Z]+__/, entry.name);
     }
+    if (provider === "chatgpt" || provider === "claude") {
+      assert.match(await read("src/web/page.ts"), /from ["']\.\/element\.ts["']/);
+      assert.ok((await read("public/styles.css")).trim());
+      const sourceCheck = join(target, "scripts/check-source.ts");
+      await run(process.execPath, [sourceCheck], { cwd: target });
+      for (const name of ["fallback.html", "logic.JS", "styles.scss"]) {
+        const path = join(target, "public", name);
+        await writeFile(path, "should be rejected");
+        await assert.rejects(run(process.execPath, [sourceCheck], { cwd: target }), /Use TypeScript/);
+        await rm(path);
+      }
+      await mkdir(join(target, "dist"));
+      await writeFile(join(target, "dist", "index.html"), "generated");
+      await run(process.execPath, [sourceCheck], { cwd: target });
+      await rm(join(target, "dist"), { recursive: true });
+    }
     const files = await readdir(target);
     assert.ok(!files.includes("node_modules") && !files.includes(".git") && !files.includes(".local") && !files.includes("dist"));
   });

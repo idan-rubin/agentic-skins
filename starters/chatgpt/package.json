@@ -9,7 +9,8 @@
     "build": "node scripts/build.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts",
-    "check": "npm run typecheck && npm test && npm run build"
+    "check:source": "node scripts/check-source.ts",
+    "check": "npm run check:source && npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

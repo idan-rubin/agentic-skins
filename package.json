@@ -9,7 +9,8 @@
     "create": "node scripts/create-skin.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts",
-    "check": "npm run typecheck && npm test && node scripts/check-starter.ts",
+    "check:source": "node scripts/check-source.ts",
+    "check": "npm run check:source && npm run typecheck && npm test && node scripts/check-starter.ts",
     "check:references": "node references/checkout.ts && tsc -p references/tsconfig.json && node --test references/references.test.ts"
   },
   "devDependencies": {

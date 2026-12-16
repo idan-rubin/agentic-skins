@@ -71,18 +71,22 @@ sequenceDiagram
 
 The tool and route names are the starter’s. Your skin names its own.
 
+The [review queue example](docs/reference-apps.md#review-queue) shows how the same contract works for a draft that needs a decision before any external action.
+
 ## Thin on both sides
 
-A skin is a thin front end. It gets a thin back end for one reason: so the conversation and the website can share records. The [ChatGPT starter](starters/chatgpt/) runs on about 800 lines of TypeScript, HTML and CSS, and the [Claude starter](starters/claude/) bundles its page and operator skill into one uploadable ZIP. Neither has runtime dependencies.
+Both starters use strict TypeScript and plain CSS. Write the page in `src/web/page.ts`, interactions in `src/web/journal.ts`, and styles in `public/styles.css`. The generator copies a small [typed renderer](scripts/element.ts) into each app. The [ChatGPT starter](starters/chatgpt/) serves the generated pages from a Worker. The [Claude starter](starters/claude/) packages a self-contained page and its operator instructions in a ZIP. Both builds have zero runtime dependencies.
 
 | Part | What it does | ChatGPT starter | Claude starter |
 | --- | --- | --- | --- |
-| Front end | One view and one editor. Static pages and a small script. | [`public/`](starters/chatgpt/public/), [`src/web/`](starters/chatgpt/src/web/) | [`public/`](starters/claude/public/), [`src/web/`](starters/claude/src/web/) |
+| Front end | A typed view and editor with a separate stylesheet. | [`public/`](starters/chatgpt/public/), [`src/web/`](starters/chatgpt/src/web/) | [`public/`](starters/claude/public/), [`src/web/`](starters/claude/src/web/) |
 | Back end | Lets the chat and the website share one account-owned store. | MCP tools and a web API in [`src/server/`](starters/chatgpt/src/server/) | None of its own. Claude’s artifact database is the store. |
 | Operator skill | Tells the chat app how to read, save and reconcile this skin’s records. | [`skills/`](starters/chatgpt/skills/__SKIN_SLUG__/SKILL.md) | [`skills/`](starters/claude/skills/__SKIN_SLUG__/SKILL.md) |
 | Tests | Check the skin before it ships. | The shared scenario against the real handlers, in [`test/`](starters/chatgpt/test/contract.test.ts) | The record rules, concurrent corrections and the packaged skill, in [`test/`](starters/claude/test/journal.test.ts) |
 
 Everything else is borrowed. The chat app brings the model and the conversation. The host brings sign-in, verified identity and hosting.
+
+The kit and generated apps run `npm run check:source` as part of `npm run check`. Only build output should contain HTML pages or JavaScript bundles.
 
 ## The contract
 
@@ -90,7 +94,7 @@ The [record contract](docs/skin-contract.md) covers the following behavior. Its 
 
 - A guest gets a useful public page. Private reads are refused on the website and in chat.
 - What the chat saves shows up on the website.
-- A retry with the same ID does not create a second record.
+- A retry with the same ID does not create a second record or undo a later correction.
 - A correction on the website is what the chat reads next.
 - An edit based on stale data is rejected, so the client can reread and reconcile.
 - Accounts stay separate, even when a form opened under one account is submitted under another.

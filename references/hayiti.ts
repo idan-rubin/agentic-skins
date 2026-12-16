@@ -45,9 +45,10 @@ export function hayiti(): SkinAdapter<Snapshot> {
     readTool,
     writeTool,
     async createInChat(user, text) {
-      await chat.result(await chat.call(user, writeTool, {
-        tripId, ...tripDetails, stops: [stop(text)],
-      }));
+      const args = { tripId, ...tripDetails, stops: [stop(text)] };
+      const write = async () => { await chat.result(await chat.call(user, writeTool, args)); };
+      await write();
+      return write;
     },
     async readInChat(user) {
       const day = await chat.result<{ stops: { name: string }[] }>(
