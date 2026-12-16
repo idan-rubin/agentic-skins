@@ -14,6 +14,7 @@ import {
 import { runInNewContext } from "node:vm";
 import { setImmediate } from "node:timers/promises";
 import { buildPage, buildSkill } from "../scripts/build.ts";
+import { el, render } from "../src/web/element.ts";
 import { correction, fields, readEntry } from "../src/domain/corrections.ts";
 import { entriesIn, isEntry, type ReadingEntry } from "../src/domain/entry.ts";
 
@@ -188,6 +189,15 @@ test("the page accepts the entry and the correction the operator skill teaches",
   assert.match(skill, /data\/users\/me\/journal\/entries/);
 });
 
+test("page construction escapes text and attributes and handles boolean controls", () => {
+  const output = render(
+    el("label", { title: '"A & B"' }, "<Book>", el("input", { required: true, disabled: false })),
+  );
+  assert.equal(output, '<label title="&quot;A &amp; B&quot;">&lt;Book&gt;<input required></label>');
+  assert.throws(() => render(el("input", {}, "invalid child")), /cannot contain children/);
+  assert.throws(() => render(el("p", { "two words": "invalid" })), /Invalid attribute name/);
+});
+
 test("the built page is one self-contained artifact file", async (t) => {
   const page = await buildPage();
   assert.match(page, /^<title>[^<]+<\/title>/);
@@ -199,6 +209,16 @@ test("the built page is one self-contained artifact file", async (t) => {
   const { document } = window;
   document.body.innerHTML = page;
   assert.equal(document.querySelector("#entries")!.childElementCount, 0);
+  assert.equal(document.querySelectorAll("script").length, 1);
+  assert.equal(document.querySelectorAll("style").length, 1);
+  const styles = await readFile(new URL("../public/styles.css", import.meta.url), "utf8");
+  assert.equal(document.querySelector("style")!.textContent.trim(), styles.trim());
+  assert.equal(document.querySelector('meta[name="claude:viewport-fit-sides"]')!.getAttribute("content"), "cover");
+  assert.equal(document.querySelector("dialog")!.getAttribute("aria-labelledby"), "editor-title");
+  for (const id of ["book", "day", "note"]) {
+    assert.ok(document.getElementById(id));
+    assert.ok(document.querySelector('label[for="' + id + '"]'));
+  }
   assert.ok(page.length < 100_000);
 });
 

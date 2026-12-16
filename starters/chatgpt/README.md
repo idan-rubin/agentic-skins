@@ -44,8 +44,10 @@ Start with one example of a record and a correction your users will make in chat
 | --- | --- |
 | Record fields, validation and persistence | [Domain](src/domain/entry.ts), [database](src/server/journal.ts), [migrations](drizzle/) |
 | Chat tool schemas and behavior | [MCP](src/server/mcp.ts), [operator skill](skills/__SKIN_SLUG__/SKILL.md) |
-| Website, copy and editor | [Pages and styles](public/), [browser app](src/web/journal.ts) |
+| Website, copy and editor | [Page components](src/web/page.ts), [browser app](src/web/journal.ts), [styles](public/styles.css) |
 | Cross-channel acceptance checks | [Contract adapter](test/contract.test.ts) and the generated `test/contract/verify.ts` scenario |
+
+Write the frontend in TypeScript and plain CSS. The build renders both pages from TypeScript and bundles the journal module. The introduction works with scripts disabled. Keep generated documents and browser bundles out of source control.
 
 The pages fit the window. On a phone they are one column. From 60rem wide the journal puts its title and controls beside the entries, the entries flow into as many columns as fit, and the homepage sets its heading beside its invitation. Those rules are the last block of [the stylesheet](public/styles.css). Keep both sizes working as you add views.
 

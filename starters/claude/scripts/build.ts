@@ -2,16 +2,28 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { zipSync } from 'fflate';
+import { metadata, page } from '../src/web/page.ts';
+
+// Only the local stylesheet and bundled entry point belong in these raw text elements.
+function inline(tag: 'style' | 'script', source: string): string {
+  if (source.toLowerCase().includes('</' + tag)) throw new Error('Unexpected closing ' + tag + ' tag');
+  return '<' + tag + '>\n' + source + '\n</' + tag + '>';
+}
 
 export async function buildPage(): Promise<string> {
-  const [page, script] = await Promise.all([
-    readFile(new URL('../public/journal.html', import.meta.url), 'utf8'),
+  const [styles, script] = await Promise.all([
+    readFile(new URL('../public/styles.css', import.meta.url), 'utf8'),
     build({
       entryPoints: [fileURLToPath(new URL('../src/web/journal.ts', import.meta.url))], bundle: true, write: false,
       platform: 'browser', format: 'iife', target: 'es2022',
     }),
   ]);
-  return page.replace('<script></script>', () => '<script>\n' + script.outputFiles[0]!.text + '</script>');
+  return [
+    metadata(),
+    inline('style', styles),
+    page(),
+    inline('script', script.outputFiles[0]!.text),
+  ].join('\n');
 }
 
 export async function buildSkill(dist: URL): Promise<void> {

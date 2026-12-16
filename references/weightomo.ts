@@ -42,9 +42,15 @@ export function weightomo(): SkinAdapter<Snapshot> {
     writeTool,
     async createInChat(user, text) {
       const before = await chat.result<Snapshot>(await chat.call(user, readTool, range));
-      await chat.result(await chat.call(user, writeTool, {
-        revision: before.revision, journalId: before.journalId, date, patch: { notes: notes(text) },
-      }));
+      const args = { revision: before.revision, journalId: before.journalId, date, patch: { notes: notes(text) } };
+      await chat.result(await chat.call(user, writeTool, args));
+      return async () => {
+        const response = await chat.call(user, writeTool, args);
+        assert.ok(response.ok);
+        const { result } = await response.json();
+        assert.equal(result.isError, true);
+        assert.match(result.content[0].text, /journal changed/i);
+      };
     },
     async readInChat(user) {
       return texts(await chat.result<Snapshot>(await chat.call(user, readTool, range)));

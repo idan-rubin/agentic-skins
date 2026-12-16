@@ -19,7 +19,11 @@ Define the smallest useful record, its stable ID, units and relevant dates. In a
 
 Write the operating instructions in `skills/<slug>/SKILL.md` in the child repository. Give the agent the actual tool names, or the collection and fields it writes, and a worked correction. Have it read the current record, save the change and confirm it with another read. An import from a previous conversation needs an explicit source and user-approved scope.
 
+If a correction can move a record out of the current view, describe how to find it again by its stable ID. For example, a record moved from Friday to Saturday disappears from a Friday search. Check the current record before retrying a save or preparing a reminder. An empty view alone cannot establish that a write failed. Include the [delayed retry check](../../docs/skin-contract.md#delayed-chat-retries) in the ChatGPT adapter.
+
 Use both [reference apps](../../docs/reference-apps.md) when choosing a design. [Hayiti](https://github.com/idan-rubin/hayiti) combines saved trips with device-local guest drafts. [weightomo](https://github.com/idan-rubin/weightomo) opens a private journal and distinguishes missing readings from measured zero. Choose the account and first-entry experience that fits the new domain. Keep personal records out of source and screenshots.
+
+Build the page in `src/web/page.ts` with the typed element helper. Keep browser behavior in TypeScript and styling in `public/styles.css`. Generate the host document and browser bundle at build time. Run the source check in the generated project.
 
 Keep the page responsive as you reshape it. The starter is one column on a phone. From 60rem wide it puts the title and controls beside the records, and the records flow into as many columns as fit. Put new views and navigation in that side column, and give a wide window something to do with its width. A phone column centered on a desktop screen is unfinished.
 

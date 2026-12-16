@@ -13,7 +13,8 @@ export interface SkinAdapter<Snapshot> {
   listedTools(): Promise<readonly string[]>;
   readTool: string;
   writeTool: string;
-  createInChat(user: TestUser, text: string): Promise<void>;
+  /** Optionally return a replay of this exact write, including its original revision or source reference. */
+  createInChat(user: TestUser, text: string): Promise<void | (() => Promise<void>)>;
   readInChat(user: TestUser): Promise<readonly string[]>;
   readOnWeb(user: TestUser): Promise<Snapshot>;
   recordTexts(snapshot: Snapshot): readonly string[];
@@ -51,7 +52,7 @@ export async function verifySkin<Snapshot>(app: SkinAdapter<Snapshot>): Promise<
   assert.deepEqual(await app.readInChat("bob"), [other]);
   assert.deepEqual(app.recordTexts(await app.readOnWeb("alice")), [], "Alice’s journal stays empty after Bob saves");
 
-  await app.createInChat("alice", first);
+  const replay = await app.createInChat("alice", first);
   const initial = await app.readOnWeb("alice");
   assert.deepEqual(app.recordTexts(initial), [first], "A chat write appears on the web");
 
@@ -67,6 +68,12 @@ export async function verifySkin<Snapshot>(app: SkinAdapter<Snapshot>): Promise<
   const saved = await app.editOnWeb("alice", before, corrected);
   assert.ok(saved.ok, `Website correction failed with HTTP ${saved.status}`);
   assert.deepEqual(await app.readInChat("alice"), [corrected], "Chat must read the web correction");
+  if (replay) {
+    // A lost acknowledgement can cause a late retry after the user has fixed the record.
+    await replay();
+    assert.deepEqual(await app.readInChat("alice"), [corrected], "A delayed chat retry must preserve the correction");
+    assert.deepEqual(app.recordTexts(await app.readOnWeb("alice")), [corrected]);
+  }
   const stale = await app.editOnWeb("alice", before, "Stale overwrite");
   assert.equal(stale.status, 409, "An outdated edit must be rejected");
   assert.deepEqual(app.recordTexts(await app.readOnWeb("alice")), [corrected]);

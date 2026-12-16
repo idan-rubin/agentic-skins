@@ -12,3 +12,5 @@ Use the connected __SKIN_NAME__ app in the tracking conversation. The website an
 3. For a correction, select the existing entry, reuse its ID, and preserve every field outside the requested change. If several entries match, ask which one the user means.
 4. After a successful write, read the affected date and verify the ID and contents before confirming the save. If a reply is lost or a write conflicts, reread before retrying. A matching record means the write already landed. Preserve intervening web edits and clarify conflicting changes. Stop a pending write if the returned journal identity changes.
 5. For summaries, read the requested range and describe what the journal actually contains. Bring prior conversation history into the journal only when the user requests that transfer.
+
+An entry can move to another date while a save is in flight. If the first save lost its reply and the original date now looks empty, look up the same ID across the plausible dates. If you find a later correction, keep it. If you cannot tell what happened, ask before rewriting. Never pair the original payload with a fresh revision just to make a retry succeed.

@@ -26,3 +26,17 @@ node --test references/references.test.ts
 The first command fetches the exact public revisions in [references/pins.ts](../references/pins.ts) into an ignored cache. It reuses clean matching checkouts. The tests use the applications' actual web and MCP handlers with fictional identities, in-memory SQLite for weightomo, and Hayiti's disposable R2 test double. They run entirely on your machine after checkout. Live sign-in, chat app connection and device interactions are separate [hosted checks](skin-contract.md#check-the-hosted-experience).
 
 To upgrade a reference, change its pinned revision, update the revision links here, run the shared scenario and review the corresponding app's own tests. State which behavior changed and whether the other skin needs an update. The README shows a copy of each app's screenshot from `docs/assets/`. Replace the copy when the app's interface changes.
+
+## Review queue
+
+A private review queue illustrates a third use case. A reader saves a proposed reply, asks for a shorter version in chat and reviews the revision on a phone. The two surfaces share one record. A reviewer can suggest a change. Only the reader can approve it.
+
+| Event | What the skin shows | What the assistant can verify |
+| --- | --- | --- |
+| A reader requests a revision | Queued, with the reader’s feedback | A request exists under a stable ID. |
+| The reviewer accepts it | In progress | The reviewer recorded a claim against the current revision. |
+| A suggestion arrives | Ready for review | The saved suggestion belongs to the current version of the request. |
+| The reader changes the source | Review needed | The earlier approval no longer applies. |
+| The reader approves the revision | Ready to copy | Delivery remains unconfirmed. |
+
+Test a delayed retry by correcting the draft on the phone and replaying the original chat write. The correction must survive. Test a cancellation while a reviewer has the older draft open. The late result must leave the cancellation intact. An assignment label alone cannot start an agent, and approval alone cannot prove an external action took place.

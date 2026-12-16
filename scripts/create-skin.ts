@@ -81,6 +81,11 @@ export async function createSkin(slug: string, provider: string, destination = s
 
   try {
     await copyTemplate(template, resolvedTarget);
+    // Share the build-time renderer and source check while keeping each output standalone.
+    if (provider === "chatgpt" || provider === "claude") {
+      await write(join(resolvedTarget, "src/web/element.ts"), await readFile(join(factory, "scripts/element.ts")));
+      await write(join(resolvedTarget, "scripts/check-source.ts"), await readFile(join(factory, "scripts/check-source.ts")));
+    }
     // A starter whose test adapts the shared contract gets its own copy of the scenario.
     if (await lstat(join(template, "test", "contract.test.ts")).then(() => true, () => false)) {
       const contractDirectory = join(resolvedTarget, "test", "contract");
