@@ -48,6 +48,12 @@ The kit includes a starter for each [provider](#providers), a [guide for your co
 
 The screenshots show sample data. Both apps run against the same [executable contract](contract/verify.ts) in this repository’s CI. Their [reference adapters](docs/reference-apps.md) show how each app maps its own record types, storage and tools to that contract.
 
+## Launch your skins together
+
+[skinhub](https://github.com/idan-rubin/skinhub) gives each skin a live tile. Pin a wide reading journal beside a small timer, drag them into place, then switch to a phone and try the four-column layout. The [interactive demo](https://idan-rubin.github.io/skinhub/) uses fictional content and saves changes in your browser.
+
+For your own launcher, start with public links or host it privately. Keep personal records and private destinations out of a public build.
+
 ## The record round trip
 
 The current implementations support this round trip. Say it in chat. See it and fix it on the skin. The chat reads the fix.
