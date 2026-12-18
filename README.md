@@ -10,17 +10,25 @@
   </picture>
 </p>
 
-A skin gives one project a visual workspace alongside its conversation. In Hayiti you can look at a route while discussing a stop. In weightomo you can talk through a choice before a meal, then look back at the journal or statistics when they help.
+A skin is a web app for one thing you do with your AI agent. Ask your agent to reconstruct a trip from receipts and photos. Check the route on a map and correct a stop. The next time you ask about that day, the agent can read your correction.
 
-The goal is to open either the project chat or its skin, see the same earlier messages and continue the same conversation. The current starters and reference apps share saved records. The [conversation continuity contract](docs/conversation-continuity.md) describes the cross-surface experience, how to verify it and the current ChatGPT integration boundary.
+[See two working skins](#two-skins-in-use) · [Build from the command line](#build-a-skin)
 
-This repository is the start of a standard for skins: a starter for each chat app, a skill that walks your coding agent through the build, and a contract every skin passes. ChatGPT and Claude are the first two [providers](#providers).
+## Try it with a coding agent
+
+Paste this into a coding agent that can read GitHub and run code. Try the reading journal first, or swap in your own example.
+
+> Follow the instructions in skills/create-skin/SKILL.md at https://github.com/idan-rubin/agentic-skins to build me a reading journal for ChatGPT. I want to log Dune in chat with the note “40 pages” and correct the title to Dune Messiah on my phone. When I ask “What did I read this week?” I should get one entry for Dune Messiah with the same note. Show me a preview with sample data, run the checks and walk me through connecting the journal.
+
+The ChatGPT starter runs on [ChatGPT Sites](https://learn.chatgpt.com/docs/sites). For Claude, replace “ChatGPT” with “Claude” in the prompt. You’ll need a plan that supports [artifact storage](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them).
+
+The chat and the skin share saved entries. Opening the full conversation and replying from either place is a [goal for the project](docs/conversation-continuity.md).
 
 ## Why a skin
 
-Chat apps like ChatGPT and Claude are rich, and a great deal has been invested in them: the model, memory, connectors, voice, files. Nobody should rebuild that. But the app has one look for everything. A trip, a food log and a reading list all arrive as a conversation.
+It’s easy to tell your agent what you had for lunch. To compare a week of meals, you might prefer a journal. A skin lets you switch between those two ways of working without entering lunch twice.
 
-Some projects want another shape. A skin gives the project that shape. Its selected date, map stop or journal view can also give meaning to the next question the user asks.
+The kit includes a starter for each [provider](#providers), a [guide for your coding agent](skills/create-skin/SKILL.md) and [checks for the finished app](#the-contract).
 
 | The chat app keeps | The skin adds |
 | --- | --- |
@@ -103,18 +111,21 @@ Three implementations run this scenario in CI: the ChatGPT starter, Hayiti and w
 
 ## Build a skin
 
-Give your coding agent the [create-skin skill](skills/create-skin/SKILL.md), the chat app you use and one real exchange you want the skin to support. For example, “Let me log a reading session in Claude, correct the book title on my phone, and ask Claude what I read this week.”
-
-To try the starter yourself, use Node.js 24.12 or later and run these commands from a checkout of this repository:
+The [create-skin instructions](skills/create-skin/SKILL.md) guide a coding agent through the build. To try the starter yourself, use Git and Node.js 24.12 or later.
 
 ```sh
+git clone https://github.com/idan-rubin/agentic-skins.git
+cd agentic-skins
 node scripts/create-skin.ts reading-journal ../reading-journal --provider chatgpt
 cd ../reading-journal
 npm ci
 npm run check
 ```
 
-Use `--provider claude` for a Claude skin. The generated reading journal starts empty and includes a working editor, its own operator skill and its tests. Its README covers running it with that provider. The output directory must be new. To give it its own Git history, run `git init` in that directory before committing it to the destination repository.
+Choose a new output directory for each build. The generated journal starts empty and includes an editor, instructions for the agent and tests.
+
+- For ChatGPT, run `npm run dev` and open [the preview](http://127.0.0.1:4310) with its fictional account. To use the journal in chat, follow the [Sites setup](starters/chatgpt/README.md#host-on-chatgpt-sites).
+- For Claude, use `--provider claude` in the generation command above. After the checks, [upload the skill](starters/claude/README.md#use-it-in-claude) from `dist/reading-journal.zip` and ask Claude to open your reading journal.
 
 ## In this repository
 
