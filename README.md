@@ -12,13 +12,15 @@
 
 A skin is a web app for one thing you do with your AI agent. Ask your agent to reconstruct a trip from receipts and photos. Check the route on a map and correct a stop. The next time you ask about that day, the agent can read your correction.
 
+**Write skins in strict TypeScript and plain CSS only.** The build generates HTML and JavaScript for the browser, so there’s no need to write either by hand.
+
 [See two working skins](#two-skins-in-use) · [Build from the command line](#build-a-skin)
 
 ## Try it with a coding agent
 
 Paste this into a coding agent that can read GitHub and run code. Try the reading journal first, or swap in your own example.
 
-> Follow the instructions in skills/create-skin/SKILL.md at https://github.com/idan-rubin/agentic-skins to build me a reading journal for ChatGPT. I want to log Dune in chat with the note “40 pages” and correct the title to Dune Messiah on my phone. When I ask “What did I read this week?” I should get one entry for Dune Messiah with the same note. Show me a preview with sample data, run the checks and walk me through connecting the journal.
+> Follow the instructions in skills/create-skin/SKILL.md at https://github.com/idan-rubin/agentic-skins to build me a reading journal for ChatGPT. Use only strict TypeScript and plain CSS for the source. I want to log Dune in chat with the note “40 pages” and correct the title to Dune Messiah on my phone. When I ask “What did I read this week?” I should get one entry for Dune Messiah with the same note. Show me a preview with sample data, run the checks and walk me through connecting the journal.
 
 The ChatGPT starter runs on [ChatGPT Sites](https://learn.chatgpt.com/docs/sites). For Claude, replace “ChatGPT” with “Claude” in the prompt. You’ll need a plan that supports [artifact storage](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them).
 
@@ -83,7 +85,7 @@ The [review queue example](docs/reference-apps.md#review-queue) shows how the sa
 
 ## Thin on both sides
 
-Both starters use strict TypeScript and plain CSS. Write the page in `src/web/page.ts`, interactions in `src/web/journal.ts`, and styles in `public/styles.css`. The generator copies a small [typed renderer](scripts/element.ts) into each app. The [ChatGPT starter](starters/chatgpt/) serves the generated pages from a Worker. The [Claude starter](starters/claude/) packages a self-contained page and its operator instructions in a ZIP. Both builds have zero runtime dependencies.
+Write the page in `src/web/page.ts`, interactions in `src/web/journal.ts`, and styles in `public/styles.css`. The generator copies a small [typed renderer](scripts/element.ts) into each app. The [ChatGPT starter](starters/chatgpt/) serves the generated pages from a Worker. The [Claude starter](starters/claude/) packages a self-contained page and its operator instructions in a ZIP. Both builds have zero runtime dependencies.
 
 | Part | What it does | ChatGPT starter | Claude starter |
 | --- | --- | --- | --- |

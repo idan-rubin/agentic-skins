@@ -7,6 +7,10 @@ description: Create a TypeScript companion app from agentic-skins when a user wa
 
 Start with one exchange in the user's words. For a plant-care app, log watering the basil in chat, correct its date on the website, then ask the chat when the basil was last watered. Use the user's equivalent exchange as the first acceptance test. If they want to continue talking inside the skin, identify the original provider thread and the view the agent should know about. Read the [conversation continuity contract](../../docs/conversation-continuity.md). Verify which surfaces can read earlier turns and send the next one before selecting an integration or promising the feature. A saved record confirms a record write only.
 
+## Source files
+
+Use strict TypeScript (`.ts`) for page structure, behavior, tests and build scripts. Use plain CSS (`.css`) for styles. Do not author HTML, JavaScript, JSX or TSX files. The build generates the browser files in `dist/`. Keep that directory out of Git.
+
 ## Generate the repository
 
 1. Locate the kit checkout. From this skill directory, the repository root is `../..`. If you have only this document, check out [agentic-skins](https://github.com/idan-rubin/agentic-skins) first. Read the [shared contract](../../docs/skin-contract.md) for what each channel must guarantee.
@@ -23,7 +27,7 @@ If a correction can move a record out of the current view, describe how to find 
 
 Use both [reference apps](../../docs/reference-apps.md) when choosing a design. [Hayiti](https://github.com/idan-rubin/hayiti) combines saved trips with device-local guest drafts. [weightomo](https://github.com/idan-rubin/weightomo) opens a private journal and distinguishes missing readings from measured zero. Choose the account and first-entry experience that fits the new domain. Keep personal records out of source and screenshots.
 
-Build the page in `src/web/page.ts` with the typed element helper. Keep browser behavior in TypeScript and styling in `public/styles.css`. Generate the host document and browser bundle at build time. Run the source check in the generated project.
+Build the page in `src/web/page.ts` with the typed element helper. Add interactions in `src/web/journal.ts` and styles in `public/styles.css`. Run `npm run check:source` in the generated project to catch unsupported source files.
 
 Keep the page responsive as you reshape it. The starter is one column on a phone. From 60rem wide it puts the title and controls beside the records, and the records flow into as many columns as fit. Put new views and navigation in that side column, and give a wide window something to do with its width. A phone column centered on a desktop screen is unfinished.
 
