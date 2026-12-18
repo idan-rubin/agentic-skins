@@ -8,6 +8,8 @@ Claude hosts the journal as a single artifact. Claude signs the viewer in and gi
 
 ## Build and check
 
+**Write only strict TypeScript and plain CSS.** Edit the page in `src/web/page.ts`, interactions in `src/web/journal.ts` and styles in `public/styles.css`. The build generates HTML and JavaScript in `dist/`. Keep those files out of Git. `npm run check:source` flags handwritten HTML and JavaScript files.
+
 Use Node.js 24.12 or newer.
 
 ```sh
@@ -15,7 +17,7 @@ npm ci
 npm run check
 ```
 
-The check runs the TypeScript compiler and tests, then builds the uploadable skill at `dist/__SKIN_SLUG__.zip`. An unpacked copy is in `dist/__SKIN_SLUG__/`. The build combines the TypeScript page, browser code and CSS into a self-contained `journal.html` for Claude. Keep that generated file in `dist/`. `SKILL.md` tells Claude how to publish it and how to read, save and correct entries.
+The full check validates source files, runs the TypeScript compiler and tests, then builds the uploadable skill at `dist/__SKIN_SLUG__.zip`. An unpacked copy is in `dist/__SKIN_SLUG__/`. The build combines the TypeScript page, browser code and CSS into a self-contained `journal.html` for Claude. `SKILL.md` tells Claude how to publish it and how to read, save and correct entries.
 
 ## Use it in Claude
 

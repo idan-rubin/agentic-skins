@@ -4,6 +4,8 @@ __SKIN_NAME__ is a companion to your reading conversation in ChatGPT. Ask ChatGP
 
 ## Run locally
 
+**Write only strict TypeScript and plain CSS.** Edit the page in `src/web/page.ts`, interactions in `src/web/journal.ts` and styles in `public/styles.css`. The build generates HTML and JavaScript in `dist/`. Keep those files out of Git. `npm run check:source` flags handwritten HTML and JavaScript files.
+
 Use Node.js 24.12 or newer.
 
 ```sh
@@ -47,7 +49,7 @@ Start with one example of a record and a correction your users will make in chat
 | Website, copy and editor | [Page components](src/web/page.ts), [browser app](src/web/journal.ts), [styles](public/styles.css) |
 | Cross-channel acceptance checks | [Contract adapter](test/contract.test.ts) and the generated `test/contract/verify.ts` scenario |
 
-Write the frontend in TypeScript and plain CSS. The build renders both pages from TypeScript and bundles the journal module. The introduction works with scripts disabled. Keep generated documents and browser bundles out of source control.
+The build renders both pages and bundles the journal module. The introduction works with scripts disabled.
 
 The pages fit the window. On a phone they are one column. From 60rem wide the journal puts its title and controls beside the entries, the entries flow into as many columns as fit, and the homepage sets its heading beside its invitation. Those rules are the last block of [the stylesheet](public/styles.css). Keep both sizes working as you add views.
 
