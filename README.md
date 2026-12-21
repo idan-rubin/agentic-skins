@@ -52,7 +52,7 @@ The screenshots show sample data. Both apps run against the same [executable con
 
 [skinhub](https://github.com/idan-rubin/skinhub) gives each skin a live tile. Give Theater room to show tonight’s curtain time. Keep Returns small if all you need is a shortcut.
 
-![Sample skinhub with a wide Theater tile showing curtain time, three medium tiles for Apartments, Restaurants and Volunteering, four small shortcuts and a Workbench of links](https://raw.githubusercontent.com/idan-rubin/skinhub/9b14baf18573e3c53ef643a127de997ac4a35860/docs/images/personal.png)
+![Sample skinhub with a wide Theater tile showing curtain time, three medium tiles for Apartments, Restaurants and Volunteering, four small shortcuts and a Workbench of links](https://raw.githubusercontent.com/idan-rubin/skinhub/6ab5a35797befd6a07b98d05179d41520f53ce62/docs/images/personal.png)
 
 This mockup includes a custom Workbench for quick links. Try resizing and moving tiles in the [interactive demo](https://idan-rubin.github.io/skinhub/). It uses fictional examples and saves your layout in this browser.
 
