@@ -50,11 +50,11 @@ The screenshots show sample data. Both apps run against the same [executable con
 
 ## Launch your skins together
 
-[skinhub](https://github.com/idan-rubin/skinhub) gives each skin a live tile. Give Theater room to show tonight’s curtain time. Keep Returns small if all you need is a shortcut.
+[skinhub](https://github.com/idan-rubin/skinhub) gives each skin a live tile. The front shows the skin’s logo. The back shows a short update on a solid background.
 
-![Sample skinhub with a wide Theater tile showing curtain time, three medium tiles for Apartments, Restaurants and Volunteering, four small shortcuts and a Workbench of links](https://raw.githubusercontent.com/idan-rubin/skinhub/6ab5a35797befd6a07b98d05179d41520f53ce62/docs/images/personal.png)
+![A fictional dad’s skinhub. Nine tiles show their logos. Restaurants has turned over to suggest dumplings five minutes from the pool after swim class.](https://raw.githubusercontent.com/idan-rubin/skinhub/172a9e4276f0eb3660117fdbc1c070419cb25c99/docs/images/personal.png)
 
-This mockup includes a custom Workbench for quick links. Try resizing and moving tiles in the [interactive demo](https://idan-rubin.github.io/skinhub/). It uses fictional examples and saves your layout in this browser.
+In this example, a dad’s restaurant list knows when swim class ends. Try resizing and moving tiles in the [interactive demo](https://idan-rubin.github.io/skinhub/). It uses fictional examples and saves your layout in this browser.
 
 For your own launcher, start with public links or host it privately. Keep personal records and private destinations out of a public build.
 
