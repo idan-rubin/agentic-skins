@@ -52,9 +52,9 @@ The screenshots show sample data. Both apps run against the same [executable con
 
 [skinhub](https://github.com/idan-rubin/skinhub) gives each skin a live tile. The front shows the skin’s logo. The back shows a short update on a solid background.
 
-![A fictional dad’s skinhub. Nine tiles show their logos. Restaurants has turned over to suggest dumplings five minutes from the pool after swim class.](https://raw.githubusercontent.com/idan-rubin/skinhub/172a9e4276f0eb3660117fdbc1c070419cb25c99/docs/images/personal.png)
+![Nina’s skinhub with a wide Band tile and two solid tiles showing updates. Restaurants reads “Dumplings after swim? 5 min from the pool.” Today reads “Sign Lucy’s permission slip by 6 pm.”](https://raw.githubusercontent.com/idan-rubin/skinhub/3b8b327a48dd7cc7cf8d0213fdab096240ba8d0d/docs/images/personal.png)
 
-In this example, a dad’s restaurant list knows when swim class ends. Try resizing and moving tiles in the [interactive demo](https://idan-rubin.github.io/skinhub/). It uses fictional examples and saves your layout in this browser.
+In this fictional example, Nina is picking up her daughter Lucy from swim class. Open **Restaurants** in the [interactive demo](https://idan-rubin.github.io/skinhub/) and choose **Lucy ate it**. The tile changes from a suggestion to a note about what Lucy ate.
 
 For your own launcher, start with public links or host it privately. Keep personal records and private destinations out of a public build.
 
